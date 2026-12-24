@@ -1,6 +1,6 @@
 {
   "name": "dshpet",
-  "version": "0.1.0-dev.3",
+  "version": "0.1.0-dev.10",
   "description": "在 DeepSeek Harness 中运行的本地桌宠插件",
   "type": "module",
   "exports": {
@@ -11,6 +11,8 @@
   },
   "files": [
     "cordis.patch.yml",
+    "THIRD_PARTY_NOTICES.md",
+    "models/deepseek-chibi",
     "src",
     "dist"
   ],

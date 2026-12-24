@@ -1,4 +1,5 @@
-import { inspectModel, modelPackLimit, modelPath, substituteAssets } from './model-manifest.js'
+import { mountLayered } from './layered-renderer.js'
+import { inspectModel, isModelEntry, modelPackLimit, modelPath, substituteAssets } from './model-manifest.js'
 
 const modelRoute = 'api/dshpet.models'
 const runtimeRoute = 'api/dshpet.live2d'
@@ -13,7 +14,9 @@ async function fetchJSON(url, options) {
 
 async function loadScript(part) {
   const response = await fetch(`${runtimeRoute}?part=${part}`)
-  if (!response.ok) throw new Error('Live2D 运行库尚未准备好。')
+  if (!response.ok) throw new Error(part === 'core'
+    ? '请在「桌宠设置 → 模型管理」安装官方 Live2D 运行库。'
+    : 'Live2D 渲染器尚未准备好。')
   const url = URL.createObjectURL(await response.blob())
   const script = document.createElement('script')
   script.src = url
@@ -52,8 +55,8 @@ function imageURL(blob) {
 
 async function stageImport(files) {
   const byPath = new Map(Array.from(files, file => [modelPath(file.webkitRelativePath || file.name), file]))
-  const candidates = [...byPath.keys()].filter(path => /\.model3\.json$/i.test(path))
-  if (candidates.length !== 1) throw new Error('请选择包含一份 .model3.json 的模型文件夹。')
+  const candidates = [...byPath.keys()].filter(isModelEntry)
+  if (candidates.length !== 1) throw new Error('请选择包含一份 .model3.json 或 rig_manifest.json 的模型文件夹。')
   const [entry] = candidates
   const entryFile = byPath.get(entry)
   if (entryFile.size > 1024 * 1024) throw new Error('模型入口文件过大。')
@@ -70,9 +73,9 @@ async function stageImport(files) {
   }
   const directory = entry.split('/')
   form.append('entry', entry)
-  form.append('name', directory.length > 1 ? directory[0] : entry.slice(0, -12))
+  form.append('name', directory.length > 1 ? directory[0] : entry.replace(/\.model3\.json$|\.json$/i, ''))
   form.append('paths', JSON.stringify(paths))
-  return form
+  return { form, layered: model.manifest.format === 'layered' }
 }
 
 export function connectModels(root, host, savePreferences, lifetime) {
@@ -87,30 +90,57 @@ export function connectModels(root, host, savePreferences, lifetime) {
   let objectURLs = []
   let selected = null
   let hidden = false
+  let phase = 'idle'
+  let modelWork = Promise.resolve()
 
-  function clearModel() {
-    modelRequest?.abort()
-    if (view) view.close()
-    for (const url of objectURLs) URL.revokeObjectURL(url)
+  function fillOptions(container, placeholder, options) {
+    const empty = document.createElement('option')
+    empty.value = ''
+    empty.textContent = placeholder
+    container.replaceChildren(empty)
+    for (const item of options) {
+      const option = document.createElement('option')
+      option.value = item.id
+      option.textContent = item.name
+      container.append(option)
+    }
+  }
+
+  async function clearModel() {
+    const previous = view
+    const urls = objectURLs
     objectURLs = []
     view = undefined
     target.hidden = true
     host.removeAttribute('data-live2d')
+    try {
+      if (previous) await previous.close()
+    } finally {
+      for (const url of urls) URL.revokeObjectURL(url)
+    }
   }
 
-  async function showModel(id) {
-    clearModel()
-    if (!id) return
+  function showModel(id) {
+    modelRequest?.abort()
     const controller = new AbortController()
-    const { signal } = controller
     modelRequest = controller
+    modelWork = modelWork.then(() => renderModel(id, controller)).catch(error => {
+      if (!controller.signal.aborted) status.textContent = error.message || 'Live2D 模型加载失败。'
+    })
+    return modelWork
+  }
+
+  async function renderModel(id, controller) {
+    const { signal } = controller
     const urls = new Map()
     const pendingURLs = []
     try {
+      await clearModel()
+      if (!id || signal.aborted) return
       status.textContent = '正在加载角色…'
-      const renderer = await loadRenderer()
-      signal.throwIfAborted()
       const data = await fetchJSON(`${modelRoute}?id=${encodeURIComponent(id)}`, { signal })
+      const mount = data.manifest.format === 'layered' ? mountLayered : (await loadRenderer()).mount
+      signal.throwIfAborted()
       for (const path of data.assets) {
         const query = new URLSearchParams({ id, asset: path })
         const response = await fetch(`${modelRoute}?${query}`, { signal })
@@ -126,9 +156,9 @@ export function connectModels(root, host, savePreferences, lifetime) {
       }
       signal.throwIfAborted()
       const manifest = substituteAssets(data.manifest, urls)
-      const rendered = await renderer.mount(target, { ...manifest, url: window.location.href }, signal)
+      const rendered = await mount(target, { ...manifest, url: window.location.href }, signal)
       if (signal.aborted) {
-        rendered.close()
+        await rendered.close()
         return
       }
       view = rendered
@@ -136,6 +166,7 @@ export function connectModels(root, host, savePreferences, lifetime) {
       target.hidden = hidden
       host.setAttribute('data-live2d', '')
       view.show(!hidden)
+      view.react(phase)
       status.textContent = `已加载 ${data.name}。`
     } catch (error) {
       if (!signal.aborted) status.textContent = error.message || 'Live2D 模型加载失败。'
@@ -147,20 +178,10 @@ export function connectModels(root, host, savePreferences, lifetime) {
 
   async function refreshCatalog() {
     const { models, runtime: ready } = await fetchJSON(modelRoute, { signal: lifetime.signal })
-    const placeholder = document.createElement('option')
-    placeholder.value = ''
-    placeholder.textContent = '文字入口'
-    select.replaceChildren(placeholder)
-    for (const model of models) {
-      const option = document.createElement('option')
-      option.value = model.id
-      option.textContent = model.name
-      select.append(option)
-    }
+    fillOptions(select, '文字入口', models)
     if (selected && models.some(model => model.id === selected)) select.value = selected
     runtime.disabled = ready
     runtime.textContent = ready ? 'Live2D 运行库已就绪' : '安装官方 Live2D 运行库'
-    runtimeFile.closest('label').hidden = ready
     return ready
   }
 
@@ -174,7 +195,8 @@ export function connectModels(root, host, savePreferences, lifetime) {
         signal: lifetime.signal,
       })
       await refreshCatalog()
-      if (selected) await showModel(selected)
+      if (file && window.Live2DCubismCore) status.textContent = '运行库已更新，重新打开 DSH 后生效。'
+      else if (selected) await showModel(selected)
       else status.textContent = '运行库已就绪，可以导入模型。'
     } catch (error) {
       if (!lifetime.signal.aborted) status.textContent = error.message || '运行库安装失败。'
@@ -195,11 +217,11 @@ export function connectModels(root, host, savePreferences, lifetime) {
     assets.disabled = true
     status.textContent = '正在检查模型文件…'
     try {
-      const pack = await stageImport(files)
-      const result = await fetchJSON(modelRoute, { method: 'POST', body: pack, signal: lifetime.signal })
+      const { form, layered } = await stageImport(files)
+      const result = await fetchJSON(modelRoute, { method: 'POST', body: form, signal: lifetime.signal })
       await savePreferences({ modelId: result.id })
       const ready = await refreshCatalog()
-      if (!ready) status.textContent = '模型已保存。安装 Live2D 运行库后即可显示。'
+      if (!ready && !layered) status.textContent = '模型已保存。安装 Live2D 运行库后即可显示。'
     } catch (error) {
       if (!lifetime.signal.aborted) status.textContent = error.message || '模型导入失败。'
     } finally {
@@ -221,6 +243,11 @@ export function connectModels(root, host, savePreferences, lifetime) {
   })
 
   return {
+    refresh() {
+      void refreshCatalog().catch(error => {
+        if (!lifetime.signal.aborted) status.textContent = error.message || '无法读取角色资源。'
+      })
+    },
     update(preferences) {
       hidden = preferences.hidden
       target.hidden = hidden || !view
@@ -228,10 +255,16 @@ export function connectModels(root, host, savePreferences, lifetime) {
       const id = preferences.modelId ?? null
       if (id === selected) return
       selected = id
-      if ([...select.options].some(option => option.value === id)) select.value = id
+      if ([...select.options].some(option => option.value === (id ?? ''))) select.value = id ?? ''
       void showModel(id)
     },
-    react(phase) { view?.react(phase) },
-    close: clearModel,
+    react(next) {
+      if (next !== 'tap' && next !== 'alerts') phase = next
+      view?.react(next)
+    },
+    close() {
+      modelRequest?.abort()
+      void modelWork.then(clearModel).catch(() => {})
+    },
   }
 }

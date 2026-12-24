@@ -1,19 +1,10 @@
 import { Application, Assets, extensions } from 'pixi.js'
 import { Live2DModel, Live2DPlugin, MotionPriority } from 'untitled-pixi-live2d-engine/cubism'
+import { createReactionSelector } from './live2d-reactions.js'
 
 extensions.add(Live2DPlugin)
 const textures = Assets.loader.parsers.find(parser => parser.name === 'loadTextures')
 if (textures) textures.config.preferWorkers = false
-
-const motionNames = {
-  tap: /^(?:tapbody|tap|touch|click)$/i,
-  working: /working|thinking/i,
-  tool: /tool|working/i,
-  waiting: /wait/i,
-  completed: /complete|happy|success/i,
-  failed: /fail|sad|error/i,
-  alerts: /alert|surprise/i,
-}
 
 export async function mount(target, settings, signal) {
   const app = new Application()
@@ -22,12 +13,38 @@ export async function mount(target, settings, signal) {
     autoDensity: true, backgroundAlpha: 0, antialias: true, preference: 'webgl', autoStart: false,
     resolution: Math.min(2, window.devicePixelRatio || 1),
   })
+  let model
+  let observer
+  let disposal
+  let reactionTimeout
+
+  function close() {
+    disposal ??= (async () => {
+      window.clearTimeout(reactionTimeout)
+      observer?.disconnect()
+      app.stop()
+      try {
+        model?.destroy()
+      } finally {
+        app.destroy({ removeView: true })
+        const loaded = settings.FileReferences.Textures.filter(url => Assets.cache.has(url))
+        await Promise.allSettled(loaded.map(url => Assets.unload(url)))
+      }
+    })()
+    return disposal
+  }
 
   try {
     signal.throwIfAborted()
-    const model = await Live2DModel.from(settings, {
+    model = await Live2DModel.from(settings, {
       ticker: app.ticker, autoHitTest: false, autoFocus: false, anchorMode: 'drawable',
     })
+    const core = model.internalModel.coreModel.getModel()
+    if (!core.drawables.renderOrders && core.renderOrders) {
+      // Cubism 5.3 moved render orders from Drawables to the Core model.
+      if (core.renderOrders.length !== core.drawables.count) throw new Error('当前渲染器尚不支持含离屏绘制的 Cubism 模型。')
+      Object.defineProperty(core.drawables, 'renderOrders', { get: () => core.renderOrders })
+    }
     app.stage.addChild(model)
     signal.throwIfAborted()
     const naturalWidth = model.width
@@ -45,9 +62,31 @@ export async function mount(target, settings, signal) {
     }
     target.append(app.canvas)
     fit()
-    const observer = new ResizeObserver(fit)
+    observer = new ResizeObserver(fit)
     observer.observe(target)
-    const groups = Object.keys(settings.FileReferences.Motions ?? {})
+    const selectReaction = createReactionSelector(settings.FileReferences)
+    const expressions = model.internalModel.motionManager.expressionManager
+    let phase = 'idle'
+    let phaseExpression
+    let reactionMotion
+
+    function setExpression(name) {
+      if (!expressions) return
+      // The engine's reset only changes the live face. Clear its pending and remembered face too.
+      expressions.reserveExpressionIndex = -1
+      expressions.currentExpression = expressions.defaultExpression
+      expressions.resetExpression()
+      if (name) void model.expression(name).catch(() => {})
+    }
+
+    function playReaction({ motion, expression }) {
+      if (reactionMotion) model.stopMotions()
+      reactionMotion = motion
+      if (motion) {
+        void model.motion(motion.group, motion.index, MotionPriority.FORCE, { loop: false }).catch(() => {})
+      }
+      setExpression(expression)
+    }
 
     return {
       show(visible) {
@@ -58,19 +97,24 @@ export async function mount(target, settings, signal) {
           app.stop()
         }
       },
-      react(phase) {
-        const pattern = motionNames[phase]
-        if (!pattern) return
-        const group = groups.find(name => pattern.test(name)) ?? (phase === 'tap' ? groups.find(name => name.toLowerCase() !== 'idle') : null)
-        if (group) void model.motion(group, undefined, MotionPriority.NORMAL).catch(() => {})
+      react(next) {
+        const temporary = next === 'tap' || next === 'alerts'
+        if (!temporary && next === phase) return
+        const reaction = selectReaction(next)
+        if (temporary && !reaction.motion && !reaction.expression) return
+        window.clearTimeout(reactionTimeout)
+        playReaction(reaction)
+        if (temporary) {
+          reactionTimeout = window.setTimeout(() => setExpression(phaseExpression), next === 'tap' ? 3000 : 4000)
+        } else {
+          phase = next
+          phaseExpression = reaction.expression
+        }
       },
-      close() {
-        observer.disconnect()
-        app.destroy({ removeView: true }, { children: true, texture: true, textureSource: true })
-      },
+      close,
     }
   } catch (error) {
-    app.destroy({ removeView: true }, { children: true, texture: true, textureSource: true })
+    await close()
     throw error
   }
 }

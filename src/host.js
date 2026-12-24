@@ -1,5 +1,6 @@
 import { createActivityChannel } from './activity.js'
 import { evaluateAlerts } from './alerts.js'
+import { registerAssistantRoute } from './assistant.js'
 import { registerModelRoutes } from './models.js'
 import { openPreferences, validatePreferences } from './preferences.js'
 import { buildUsageSnapshot } from './usage.js'
@@ -12,6 +13,7 @@ export function apply(ctx) {
   const activity = createActivityChannel()
   const store = openPreferences(ctx.profileContext.dir)
   registerModelRoutes(ctx, store)
+  registerAssistantRoute(ctx, store)
   const lifetime = new AbortController()
   let timer
   let checking = false
@@ -121,7 +123,7 @@ export function apply(ctx) {
     async fetch(request) {
       const { signal } = request
       const days = Number(new URL(request.url).searchParams.get('days') ?? '7')
-      if (![7, 30, 90].includes(days)) {
+      if (![1, 7, 30, 90].includes(days)) {
         return Response.json({ error: 'invalid-range' }, { status: 400, headers })
       }
 

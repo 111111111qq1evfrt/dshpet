@@ -56,41 +56,73 @@ function normalizeUsage(usage) {
   return { inputTokens, outputTokens, totalTokens, cacheReadTokens, cacheWriteTokens, reasoningTokens }
 }
 
-export function collectSessionUsage(snapshot, start, end) {
-  const records = []
+function trackCalls(onFinish) {
   const pending = new Map()
-  let route = null
 
   function finish(key) {
-    const record = pending.get(key)
+    onFinish(pending.get(key))
     pending.delete(key)
-    if (record && record.time >= start && record.time <= end) records.push(record)
   }
 
-  for (const [index, event] of snapshot.events.entries()) {
-    if (event.type === 'request/header') route = modelOf(event.data.header?.config)
-    if (event.type === 'request/context') route = modelOf(event.data)
-    if (index < snapshot.inheritedEventCount) continue
+  function observe(event, route) {
 
-    if (!['assistant/message', 'assistant/attempt', 'llm/retry-started'].includes(event.type)) continue
+    if (!['assistant/message', 'assistant/attempt', 'llm/retry-started'].includes(event.type)) return
     const { turn, step, message } = event.data
-    if (!Number.isSafeInteger(turn) || !Number.isSafeInteger(step)) continue
+    if (!Number.isSafeInteger(turn) || !Number.isSafeInteger(step)) return
     const key = `${turn}:${step}`
 
     if (event.type === 'llm/retry-started') {
       finish(key)
-      continue
+      return
     }
 
+    if (!pending.has(key)) pending.set(key, null)
     const sample = usageOf(event)
-    if (!sample || !Number.isSafeInteger(event.time)) continue
+    if (!sample || !Number.isSafeInteger(event.time)) return
     const amounts = normalizeUsage(sample)
-    if (fields.every(field => amounts[field] === null)) continue
+    if (fields.every(field => amounts[field] === null)) return
     const attribution = modelOf(message?.source) ?? route
+    if (pending.get(key) === null) pending.delete(key)
     pending.set(key, { time: event.time, ...attribution, ...amounts })
   }
 
-  for (const key of pending.keys()) finish(key)
+  return {
+    observe,
+    flush() {
+      for (const key of pending.keys()) finish(key)
+    },
+  }
+}
+
+export function createTurnUsage() {
+  let calls = 0
+  let total = 0
+  const tracker = trackCalls(record => {
+    calls += 1
+    total = total === null || record?.totalTokens == null ? null : count(total + record.totalTokens)
+  })
+  return {
+    observe: tracker.observe,
+    total() {
+      tracker.flush()
+      return calls ? total : null
+    },
+  }
+}
+
+export function collectSessionUsage(snapshot, start, end) {
+  const records = []
+  const tracker = trackCalls(record => {
+    if (record && record.time >= start && record.time <= end) records.push(record)
+  })
+  let route = null
+  for (const [index, event] of snapshot.events.entries()) {
+    if (event.type === 'request/header') route = modelOf(event.data.header?.config)
+    if (event.type === 'request/context') route = modelOf(event.data)
+    if (index < snapshot.inheritedEventCount) continue
+    tracker.observe(event, route)
+  }
+  tracker.flush()
   return records
 }
 

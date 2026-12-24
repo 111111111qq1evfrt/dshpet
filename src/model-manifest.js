@@ -1,5 +1,11 @@
 export const modelPackLimit = 40 * 1024 * 1024
 export const modelFileLimit = 180
+export const builtinModelId = '00000000-0000-4000-8000-000000000001'
+const layeredEntry = /(?:^|\/)rig_manifest\.json$/i
+
+export function isModelEntry(path) {
+  return /\.model3\.json$/i.test(path) || layeredEntry.test(path)
+}
 
 export function modelPath(value) {
   if (typeof value !== 'string' || value.length === 0 || value.length > 300 || /[\u0000-\u001f:*?"<>|#]/.test(value)) {
@@ -24,8 +30,45 @@ export function modelPath(value) {
   return result.join('/')
 }
 
+function inspectLayeredModel(entry, raw) {
+  const { canvas, parts } = raw ?? {}
+  const dimension = value => Number.isInteger(value) && value > 0 && value <= 4096
+  const vector = (values, length) => Array.isArray(values) && values.length === length
+    && values.every(value => Number.isFinite(value) && Math.abs(value) <= 8192)
+  if (!dimension(canvas?.width) || !dimension(canvas?.height) || !parts || Array.isArray(parts) || typeof parts !== 'object') {
+    throw new TypeError('分层模型的画布或图层清单无效。')
+  }
+  const entries = Object.entries(parts)
+  if (entries.length === 0 || entries.length > 64) throw new TypeError('分层模型的图层数量无效。')
+  const directory = entry.slice(0, entry.lastIndexOf('/') + 1)
+  const assets = new Set()
+  const layers = Object.fromEntries(entries.map(([id, layer]) => {
+    const { file, rect, pivot, mesh } = layer ?? {}
+    if (!/^[a-z][a-z0-9_]*$/i.test(id) || Object.hasOwn(Object.prototype, id)
+      || typeof file !== 'string' || !/^(?:assets\/chibi\/)?parts\/[a-z0-9_]+\.png$/i.test(file)
+      || !vector(rect, 4) || !dimension(rect[2]) || !dimension(rect[3]) || !vector(pivot, 2)
+      || !vector(mesh, 2) || !mesh.every(value => Number.isInteger(value) && value >= 1 && value <= 24)) {
+      throw new TypeError('分层模型含有无效的贴图或网格参数。')
+    }
+    const path = modelPath(directory + file.replace(/^assets\/chibi\//i, ''))
+    assets.add(path)
+    return [id, { file: path, rect, pivot, mesh }]
+  }))
+  const pivots = Object.fromEntries(['body', 'neck', 'head', 'tail']
+    .filter(key => vector(raw.pivots?.[key], 2)).map(key => [key, raw.pivots[key]]))
+  const metrics = ['faceHalfWidth', 'eyeTrackX', 'eyeTrackY', 'tailDir', 'tailSpan', 'bodyUpperStart',
+    'bodyUpperSpan', 'chestCenterY', 'hairBackTopY', 'hairBackSpan', 'headRadiusY']
+  const rigMetrics = Object.fromEntries(metrics.map(key => [key, raw.rigMetrics?.[key]])
+    .filter(([, value]) => Number.isFinite(value) && value !== 0 && Math.abs(value) <= 8192))
+  return {
+    manifest: { format: 'layered', canvas: { width: canvas.width, height: canvas.height }, parts: layers, pivots, rigMetrics },
+    assets: [...assets],
+  }
+}
+
 export function inspectModel(entry, raw) {
   entry = modelPath(entry)
+  if (layeredEntry.test(entry)) return inspectLayeredModel(entry, raw)
   if (!entry.toLowerCase().endsWith('.model3.json') || raw?.Version !== 3) {
     throw new TypeError('请选择包含 Cubism 3 格式 .model3.json 的目录。')
   }
@@ -92,6 +135,11 @@ export function substituteAssets(manifest, urls) {
     const url = urls.get(path)
     if (!url) throw new TypeError('模型引用的资源未加载。')
     return url
+  }
+  if (manifest.format === 'layered') {
+    const parts = Object.fromEntries(Object.entries(manifest.parts).map(([id, layer]) =>
+      [id, { ...layer, file: file(layer.file) }]))
+    return { ...manifest, parts }
   }
 
   return {

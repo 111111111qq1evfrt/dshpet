@@ -1,13 +1,22 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, sep } from 'node:path'
-import { inspectModel, isModelId, modelFileLimit, modelPackLimit, modelPath } from './model-manifest.js'
+import { setTimeout as delay } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
+import { builtinModelId, inspectModel, isModelId, modelFileLimit, modelPackLimit, modelPath } from './model-manifest.js'
 
 const coreUrl = 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js'
-const coreHash = '25ae938cb4fe282ce189b357bcc97e603d1e1f7ec78bf04150d401c23cdc792f'
-const coreSize = 207155
+const coreHashes = new Map([
+  [207155, '25ae938cb4fe282ce189b357bcc97e603d1e1f7ec78bf04150d401c23cdc792f'],
+  [228042, '8741f739779b5d5210872bd3d7d99f0f1e56e6c87409e7d26d6bb4b80aa1ef47'],
+])
+const maxCoreSize = Math.max(...coreHashes.keys())
 const manifestLimit = 1024 * 1024
 const headers = { 'cache-control': 'no-store' }
+const builtinRoot = fileURLToPath(new URL('../models/deepseek-chibi/', import.meta.url))
+const builtinName = 'DeepSeek 鲸鱼娘（内置 Q 版）'
+const builtinEntry = 'c_0120.model3.json'
+let builtinModel
 
 function reply(body, status = 200) {
   return Response.json(body, { headers, status })
@@ -22,7 +31,20 @@ function mime(path) {
 }
 
 function validCore(bytes) {
-  return bytes.length === coreSize && createHash('sha256').update(bytes).digest('hex') === coreHash
+  return coreHashes.has(bytes.length) && createHash('sha256').update(bytes).digest('hex') === coreHashes.get(bytes.length)
+}
+
+async function commitPath(staging, destination, signal) {
+  for (let attempt = 0; ; attempt += 1) {
+    signal.throwIfAborted()
+    try {
+      await rename(staging, destination)
+      return
+    } catch (error) {
+      if (process.platform !== 'win32' || attempt >= 4 || !['EPERM', 'EBUSY', 'EACCES'].includes(error.code)) throw error
+      await delay(80 * 2 ** attempt, undefined, { signal })
+    }
+  }
 }
 
 export function registerModelRoutes(ctx, store) {
@@ -33,6 +55,11 @@ export function registerModelRoutes(ctx, store) {
 
   async function readModel(id) {
     if (!isModelId(id)) return null
+    if (id === builtinModelId) {
+      builtinModel ??= readFile(join(builtinRoot, builtinEntry), 'utf8')
+        .then(raw => ({ name: builtinName, ...inspectModel(builtinEntry, JSON.parse(raw)) }))
+      return builtinModel
+    }
     try {
       return JSON.parse(await readFile(join(library, id, 'model.json'), 'utf8'))
     } catch (error) {
@@ -42,16 +69,16 @@ export function registerModelRoutes(ctx, store) {
   }
 
   async function listModels() {
+    const models = [{ id: builtinModelId, name: builtinName }]
     let entries
     try {
       entries = await readdir(library, { withFileTypes: true })
     } catch (error) {
-      if (error.code === 'ENOENT') return []
+      if (error.code === 'ENOENT') return models
       throw error
     }
-    const models = []
     for (const entry of entries) {
-      if (!entry.isDirectory() || !isModelId(entry.name)) continue
+      if (!entry.isDirectory() || !isModelId(entry.name) || entry.name === builtinModelId) continue
       const model = await readModel(entry.name)
       if (model) models.push({ id: entry.name, name: model.name })
     }
@@ -83,7 +110,7 @@ export function registerModelRoutes(ctx, store) {
         throw new TypeError('模型包文件清单无效。')
       }
       const rootFile = files.get(entry)
-      if (!rootFile || rootFile.size > manifestLimit) throw new TypeError('模型的 .model3.json 缺失或文件过大。')
+      if (!rootFile || rootFile.size > manifestLimit) throw new TypeError('模型清单缺失或文件过大。')
       if ([...files.values()].reduce((sum, file) => sum + file.size, 0) > modelPackLimit) {
         return reply({ error: '模型包超过 40 MB。' }, 413)
       }
@@ -107,13 +134,15 @@ export function registerModelRoutes(ctx, store) {
         await writeFile(destination, new Uint8Array(await files.get(path).arrayBuffer()))
       }
       await writeFile(join(staging, 'model.json'), JSON.stringify({ name, ...model }), 'utf8')
-      await rename(staging, join(library, id))
+      await commitPath(staging, join(library, id), request.signal)
     } finally {
-      await rm(staging, { recursive: true, force: true })
+      await rm(staging, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 })
     }
-    await store.update(current => ({
-      ...current, preferences: { ...current.preferences, modelId: id },
-    }))
+    if (form.get('activate') !== 'false') {
+      await store.update(current => ({
+        ...current, preferences: { ...current.preferences, modelId: id },
+      }))
+    }
     return reply({ id, name }, 201)
   }
 
@@ -138,7 +167,7 @@ export function registerModelRoutes(ctx, store) {
       if (!asset) return reply(model)
       if (!model.assets.includes(asset)) return reply({ error: '模型资源不存在。' }, 404)
       try {
-        const root = await realpath(join(library, id, 'assets'))
+        const root = await realpath(id === builtinModelId ? builtinRoot : join(library, id, 'assets'))
         const file = await realpath(join(root, asset))
         const location = relative(root, file)
         if (location === '..' || location.startsWith(`..${sep}`) || isAbsolute(location)) {
@@ -158,20 +187,26 @@ export function registerModelRoutes(ctx, store) {
     async fetch(request) {
       if (request.method === 'POST') {
         try {
-          let bytes = await readCore()
-          if (!bytes) {
-            const type = request.headers.get('content-type') ?? ''
-            if (type.startsWith('application/octet-stream')) {
-              if (Number(request.headers.get('content-length')) > coreSize) throw new Error('runtime size')
-              bytes = Buffer.from(await request.arrayBuffer())
-            } else {
-              const response = await fetch(coreUrl, { redirect: 'error', signal: AbortSignal.timeout(15000) })
-              if (!response.ok) throw new Error('runtime download')
-              bytes = Buffer.from(await response.arrayBuffer())
-            }
-            if (!validCore(bytes)) return reply({ error: '运行库与已验证的官方版本不一致。' }, 422)
-            await mkdir(data, { recursive: true })
-            await writeFile(coreFile, bytes)
+          const upload = (request.headers.get('content-type') ?? '').startsWith('application/octet-stream')
+          if (!upload && await readCore()) return reply({ ready: true })
+          let bytes
+          if (upload) {
+            if (Number(request.headers.get('content-length')) > maxCoreSize) throw new Error('runtime size')
+            bytes = Buffer.from(await request.arrayBuffer())
+          } else {
+            const response = await fetch(coreUrl, { redirect: 'error', signal: AbortSignal.timeout(15000) })
+            if (!response.ok) throw new Error('runtime download')
+            bytes = Buffer.from(await response.arrayBuffer())
+          }
+          if (!validCore(bytes)) return reply({ error: '运行库与已验证的官方版本不一致。' }, 422)
+          await mkdir(data, { recursive: true })
+          const staging = await mkdtemp(join(data, '.core-'))
+          try {
+            const file = join(staging, 'live2dcubismcore.min.js')
+            await writeFile(file, bytes)
+            await commitPath(file, coreFile, request.signal)
+          } finally {
+            await rm(staging, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 })
           }
           return reply({ ready: true })
         } catch {
