@@ -1,20 +1,23 @@
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { isModelId } from './model-manifest.js'
 
 const budgets = ['day', 'week', 'month']
 
 export function validatePreferences(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('preferences')
-  const { thresholds = [], greeting = '你好，我在这里。', budget = {}, hidden = false } = value
+  const { thresholds = [], greeting = '你好，我在这里。', budget = {}, hidden = false, modelId = null } = value
   if (!Array.isArray(thresholds) || thresholds.length > 20 || !thresholds.every(positiveCount)) throw new TypeError('thresholds')
   if (typeof greeting !== 'string' || greeting.length > 150) throw new TypeError('greeting')
   if (typeof hidden !== 'boolean' || !budget || typeof budget !== 'object' || Array.isArray(budget)) throw new TypeError('budget')
+  if (modelId !== null && !isModelId(modelId)) throw new TypeError('modelId')
 
   return {
     thresholds: [...new Set(thresholds)].sort((left, right) => left - right),
     greeting: greeting.trim() || '你好，我在这里。',
     hidden,
+    modelId,
     budget: Object.fromEntries(budgets.map(period => {
       const limit = budget[period] ?? null
       if (limit !== null && !positiveCount(limit)) throw new TypeError('budget')

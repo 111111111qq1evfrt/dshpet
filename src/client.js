@@ -1,3 +1,5 @@
+import { connectModels } from './client-models.js'
+
 window.__ModuleLoader__.load({
   id: 'dshpet',
   factory() {
@@ -38,6 +40,16 @@ window.__ModuleLoader__.load({
           #pet { border-radius: 18px; padding: 10px 16px; background: var(--pet-accent); }
           #pet[data-compact] { border-radius: 8px; padding: 6px 10px; }
           #activity-label { font-size: 12px; color: var(--pet-muted); margin-left: 5px; }
+          #pet-model {
+            position: absolute;
+            right: 0;
+            bottom: calc(100% + 5px);
+            width: min(190px, 45vw);
+            height: min(225px, 50vh);
+            cursor: pointer;
+          }
+          #pet-model canvas { display: block; pointer-events: none; }
+          :host([data-live2d]:not([data-pet-hidden])) output { bottom: calc(100% + min(225px, 50vh) + 12px); }
           output {
             position: absolute;
             right: 0;
@@ -56,6 +68,7 @@ window.__ModuleLoader__.load({
             white-space: nowrap;
             display: grid;
             gap: 4px;
+            z-index: 1;
           }
           #notice {
             position: fixed;
@@ -129,6 +142,9 @@ window.__ModuleLoader__.load({
           }
           .budgets { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
           .save { justify-self: start; }
+          .model-controls { display: grid; gap: 9px; margin-top: 10px; }
+          .model-controls label { display: grid; gap: 4px; }
+          .model-controls > button { justify-self: start; }
           .heading { display: flex; align-items: baseline; gap: 10px; }
           .heading h3 { margin-bottom: 0; }
           .sr-only {
@@ -139,6 +155,7 @@ window.__ModuleLoader__.load({
             position: absolute;
           }
         </style>
+        <div id="pet-model" role="button" tabindex="0" aria-label="Live2D 角色" hidden></div>
         <button id="pet" type="button" aria-label="桌宠" aria-haspopup="true" aria-expanded="false" aria-controls="menu">桌宠<span id="activity-label" aria-hidden="true"></span></button>
         <output hidden aria-live="polite"></output>
         <div id="menu" hidden>
@@ -157,6 +174,16 @@ window.__ModuleLoader__.load({
               <button id="refresh" type="button">刷新</button>
             </div>
             <p id="status" class="muted" role="status"></p>
+            <details>
+              <summary>Live2D 角色</summary>
+              <div class="model-controls">
+                <label>当前角色 <select id="model-select"><option value="">文字入口</option></select></label>
+                <label>导入模型文件夹 <input id="model-folder" type="file" webkitdirectory multiple></label>
+                <button type="button" id="install-live2d">安装官方 Live2D 运行库</button>
+                <label>从本机选择官方 Core 文件 <input id="core-file" type="file" accept=".js"></label>
+                <p id="model-status" class="muted" role="status"></p>
+              </div>
+            </details>
             <details>
               <summary>预算与预警</summary>
               <form id="preferences">
@@ -223,12 +250,15 @@ window.__ModuleLoader__.load({
       let snapshotRange
       let preferences = { hidden: false, greeting: '你好，我在这里。' }
       let lastGeometry
+      const models = connectModels(root, host, savePreferences, lifetime)
 
       function applyPreferences(value) {
         preferences = value
         button.toggleAttribute('data-compact', value.hidden)
         activityLabel.hidden = value.hidden
         toggle.textContent = value.hidden ? '显示桌宠' : '隐藏桌宠'
+        host.toggleAttribute('data-pet-hidden', value.hidden)
+        models.update(value)
       }
 
       async function savePreferences(patch) {
@@ -301,6 +331,7 @@ window.__ModuleLoader__.load({
         if (message.type === 'activity') {
           const phases = { idle: '', working: '工作中', tool: '执行工具', waiting: '等待确认', completed: '已完成', failed: '执行失败' }
           activityLabel.textContent = phases[message.phase] ?? ''
+          models.react(message.phase)
           window.clearTimeout(phaseTimeout)
           if (message.phase === 'completed' || message.phase === 'failed') {
             phaseTimeout = window.setTimeout(() => { activityLabel.textContent = '' }, 4000)
@@ -313,6 +344,7 @@ window.__ModuleLoader__.load({
           })
           applyPreferences({ ...preferences, hidden: false })
           showMenu(false)
+          models.react('alerts')
           showBubble(`已达到 ${labels[0]}${labels.length > 1 ? `（另有 ${labels.length - 1} 项）` : ''}。`, 6500)
           showNotice(`已达到 ${labels.join('、')}。`)
         } else if (message.type === 'alert-error') {
@@ -460,23 +492,37 @@ window.__ModuleLoader__.load({
         }
       }
 
-      button.addEventListener('click', () => {
+      function greet() {
         if (preferences.hidden) {
           showMenu(menu.hidden)
           return
         }
         showMenu(false)
+        models.react('tap')
         showBubble(preferences.greeting, 2600)
-      })
-
-      button.addEventListener('contextmenu', event => {
+      }
+      function contextMenu(event) {
         event.preventDefault()
         showMenu(menu.hidden)
-      })
-      button.addEventListener('keydown', event => {
+      }
+      function menuKey(event) {
         if (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey)) return
         event.preventDefault()
         showMenu(true)
+      }
+      button.addEventListener('click', greet)
+      button.addEventListener('contextmenu', contextMenu)
+      button.addEventListener('keydown', menuKey)
+      const modelButton = root.querySelector('#pet-model')
+      modelButton.addEventListener('click', greet)
+      modelButton.addEventListener('contextmenu', contextMenu)
+      modelButton.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          greet()
+        } else {
+          menuKey(event)
+        }
       })
       open.addEventListener('click', () => {
         showMenu(false)
@@ -567,6 +613,7 @@ window.__ModuleLoader__.load({
       void listenForActivity()
       return () => {
         lifetime.abort()
+        models.close()
         request?.abort()
         window.clearTimeout(bubbleTimeout)
         window.clearTimeout(noticeTimeout)

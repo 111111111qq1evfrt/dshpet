@@ -1,18 +1,24 @@
 {
   "name": "dshpet",
-  "version": "0.1.0-dev.2",
+  "version": "0.1.0-dev.3",
   "description": "在 DeepSeek Harness 中运行的本地桌宠插件",
   "type": "module",
   "exports": {
     ".": "./src/host.js",
-    "./client": "./src/client.js",
+    "./client": "./dist/client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
     "cordis.patch.yml",
-    "src"
+    "src",
+    "dist"
   ],
+  "scripts": {
+    "build": "esbuild src/client.js --bundle --format=iife --target=es2022 --outfile=dist/client.js && esbuild src/live2d-renderer.js --bundle --format=iife --global-name=DSHPetLive2D --target=es2022 --minify --outfile=dist/renderer.js",
+    "prepack": "npm run build",
+    "test": "node --test"
+  },
   "dsh": {
     "engines": {
       "dsh": ">=0.3.0-rc.5 <0.4.0"
@@ -24,5 +30,11 @@
       "platform": "web",
       "inject": []
     }
+  },
+  "devDependencies": {
+    "@pixi/sound": "6.2.0",
+    "esbuild": "0.25.12",
+    "pixi.js": "8.24.0",
+    "untitled-pixi-live2d-engine": "1.5.3"
   }
 }

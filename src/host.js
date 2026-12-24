@@ -1,5 +1,6 @@
 import { createActivityChannel } from './activity.js'
 import { evaluateAlerts } from './alerts.js'
+import { registerModelRoutes } from './models.js'
 import { openPreferences, validatePreferences } from './preferences.js'
 import { buildUsageSnapshot } from './usage.js'
 
@@ -10,6 +11,7 @@ const headers = { 'cache-control': 'no-store' }
 export function apply(ctx) {
   const activity = createActivityChannel()
   const store = openPreferences(ctx.profileContext.dir)
+  registerModelRoutes(ctx, store)
   const lifetime = new AbortController()
   let timer
   let checking = false
