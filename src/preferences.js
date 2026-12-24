@@ -1,0 +1,93 @@
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { randomUUID } from 'node:crypto'
+
+const budgets = ['day', 'week', 'month']
+
+export function validatePreferences(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('preferences')
+  const { thresholds = [], greeting = '你好，我在这里。', budget = {}, hidden = false } = value
+  if (!Array.isArray(thresholds) || thresholds.length > 20 || !thresholds.every(positiveCount)) throw new TypeError('thresholds')
+  if (typeof greeting !== 'string' || greeting.length > 150) throw new TypeError('greeting')
+  if (typeof hidden !== 'boolean' || !budget || typeof budget !== 'object' || Array.isArray(budget)) throw new TypeError('budget')
+
+  return {
+    thresholds: [...new Set(thresholds)].sort((left, right) => left - right),
+    greeting: greeting.trim() || '你好，我在这里。',
+    hidden,
+    budget: Object.fromEntries(budgets.map(period => {
+      const limit = budget[period] ?? null
+      if (limit !== null && !positiveCount(limit)) throw new TypeError('budget')
+      return [period, limit]
+    })),
+    panel: panelGeometry(value.panel),
+  }
+}
+
+function positiveCount(value) {
+  return Number.isSafeInteger(value) && value > 0
+}
+
+function panelGeometry(panel) {
+  if (panel == null) return null
+  const result = {}
+  for (const key of ['left', 'top', 'width', 'height']) {
+    const value = panel[key]
+    if (!Number.isFinite(value) || value < 0 || value > 20000) throw new TypeError('panel')
+    result[key] = Math.round(value)
+  }
+  if (result.width <= 0 || result.height <= 0) throw new TypeError('panel size')
+  return result
+}
+
+export function openPreferences(profileDir) {
+  const directory = join(profileDir, 'dshpet')
+  const path = join(directory, 'settings.json')
+  let value
+  let loading
+  let pending = Promise.resolve()
+
+  async function load() {
+    try {
+      const raw = JSON.parse(await readFile(path, 'utf8'))
+      value = {
+        preferences: validatePreferences(raw.preferences),
+        triggered: Array.isArray(raw.triggered) ? raw.triggered.filter(key => typeof key === 'string') : [],
+      }
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+      value = { preferences: validatePreferences({}), triggered: [] }
+    }
+    return value
+  }
+
+  function read() {
+    if (value) return Promise.resolve(value)
+    loading ??= load().finally(() => { loading = undefined })
+    return loading
+  }
+
+  function update(change) {
+    const next = pending.then(async () => {
+      const current = await read()
+      const changed = change(current)
+      if (changed === current) return current
+      await mkdir(directory, { recursive: true })
+      const temporary = join(directory, `settings-${randomUUID()}.tmp`)
+      try {
+        await writeFile(temporary, JSON.stringify(changed, null, 2), 'utf8')
+        await rename(temporary, path)
+      } finally {
+        await unlink(temporary).catch(error => {
+          if (error.code !== 'ENOENT') throw error
+        })
+      }
+      value = changed
+      return value
+    })
+    pending = next.catch(() => {})
+    return next
+  }
+
+  return { read, update }
+}
