@@ -1,4 +1,8 @@
+import { formatTokenAmount } from './token-amount.js'
+
 const number = new Intl.NumberFormat('zh-CN')
+const percent = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 1 })
+const chartColors = ['#5876de', '#168775', '#aa62c1', '#aa6e19', '#cc5378', '#367eb2', '#798597']
 const fields = [
   ['totalTokens', '合计'], ['inputTokens', '输入'], ['outputTokens', '输出'],
   ['cacheReadTokens', '缓存读'], ['cacheWriteTokens', '缓存写'], ['reasoningTokens', '推理'],
@@ -46,16 +50,41 @@ export const dashboardStyles = `
   #usage-tabs { display: flex; gap: 4px; margin-top: 11px; padding: 4px; border-radius: 9px; background: var(--usage-wash); }
   #usage-tabs button { flex: 1; border: 0; padding: 6px 5px; border-radius: 6px; background: transparent; font-size: 12px; }
   #usage-tabs button[aria-pressed='true'] { background: var(--pet-panel); color: var(--usage-accent); font-weight: 650; }
-  .chart-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; color: var(--pet-muted); font-size: 12px; }
+  .chart-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; color: var(--pet-muted); font-size: 12px; }
+  #trend-caption { flex: 1 0 90px; margin: 0; }
   .chart-bar select { font-size: 12px; padding: 4px 6px; }
-  #trend-chart { display: grid; min-height: 102px; grid-auto-flow: column; grid-auto-columns: minmax(3px, 1fr); align-items: stretch; gap: max(2px, min(6px, calc(45px / var(--columns, 7)))); margin: 10px 0 0; }
-  .day-bar { display: grid; grid-template-rows: 76px 18px; min-width: 0; align-items: end; text-align: center; }
-  .day-bar span { display: block; min-width: 2px; height: var(--height); border-radius: 3px 3px 0 0; background: var(--usage-accent); }
-  .day-bar[data-partial] span { background: var(--usage-partial); }
-  .day-bar[data-empty] span { background: var(--pet-border); }
-  .day-bar small { color: var(--pet-muted); font-size: 10px; white-space: nowrap; }
-  #series-chart summary { font-size: 12px; color: var(--pet-muted); }
-  #series-chart details { padding: 6px 8px; margin: 6px 0 0; }
+  #trend-chart { display: grid; grid-template-columns: minmax(34px, auto) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+  .trend-scale { display: flex; height: 112px; flex-direction: column; justify-content: space-between; align-items: end; }
+  .trend-scale, .trend-ticks { color: var(--pet-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+  .trend-plot { position: relative; height: 112px; margin-inline: 10px; }
+  .trend-grid { position: absolute; inset: 5px -5px; background: linear-gradient(var(--pet-border), var(--pet-border)) center / 100% 1px no-repeat; border-block: 1px solid var(--pet-border); pointer-events: none; }
+  .trend-series { position: absolute; inset: 5px 0; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
+  .trend-slot { position: relative; min-width: 0; }
+  .trend-segment { position: absolute; inset: 0 -50% 0 50%; width: 100%; background: var(--usage-accent); pointer-events: none; }
+  .trend-mark { position: absolute; left: 50%; bottom: var(--height); width: min(6px, 100%); height: 6px; border-radius: 50%; background: var(--usage-accent); transform: translate(-50%, 50%); }
+  .trend-mark[data-partial], .rank-fill[data-partial] { background: var(--usage-partial); }
+  [data-chart="bars"] .trend-mark { bottom: 0; width: min(20px, 80%); height: max(2px, var(--height)); transform: translateX(-50%); border-radius: 3px 3px 0 0; }
+  .trend-slot:hover, .trend-slot:focus-visible { background: var(--usage-wash); outline: 1px solid var(--usage-line); z-index: 1; }
+  .trend-ticks { position: relative; margin: 1px 10px 0; height: 15px; }
+  .trend-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .usage-chart-summary { margin: 10px 0 0; color: var(--pet-muted); font-size: 12px; }
+  .analytics summary { font-size: 12px; color: var(--pet-muted); }
+  .analytics details { padding: 6px 8px; margin: 6px 0 0; }
+  .model-chart { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 12px; }
+  .model-ring { position: relative; flex: 0 0 104px; width: 104px; height: 104px; margin: 0 auto; }
+  .model-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .model-ring circle { fill: none; stroke-width: 16; }
+  .model-ring circle:hover { stroke-width: 19; }
+  .ring-total { position: absolute; inset: 24px; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .model-legend, .session-chart { list-style: none; padding: 0; margin: 0; }
+  .model-legend { flex: 1 1 175px; min-width: 0; display: grid; gap: 7px; }
+  .model-legend li, .rank-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .model-legend strong, .rank-label strong { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .legend-name, .rank-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend-name::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; background: var(--swatch); border-radius: 50%; }
+  .session-chart { display: grid; gap: 8px; margin-top: 12px; }
+  .rank-track { height: 5px; margin-top: 4px; overflow: hidden; border-radius: 999px; background: var(--usage-wash); }
+  .rank-fill { display: block; height: 100%; border-radius: inherit; background: var(--usage-accent); }
   .analytics .table { margin-top: 8px; }
   .analytics .table td:first-child { min-width: 88px; }
   .analytics tbody tr:nth-child(even) { background: var(--usage-wash); }
@@ -91,14 +120,23 @@ export const dashboardMarkup = `
       </div>
       <div id="series-chart">
         <div class="chart-bar">
-          <span id="trend-caption">Token 总量</span>
+          <p id="trend-caption" aria-live="polite">Token 总量</p>
           <label><span class="sr-only">历史粒度</span><select id="period"><option value="daily">按天</option><option value="hourly">今日按小时</option></select></label>
+          <label><span class="sr-only">趋势图类型</span><select id="trend-type"><option value="line">折线图</option><option value="bars">柱状图</option></select></label>
         </div>
-        <div id="trend-chart" role="img" aria-label="历史 Token 用量趋势"></div>
+        <div id="trend-chart" role="group" aria-label="历史 Token 用量趋势"></div>
         <details><summary>查看用量明细</summary><div class="table" id="history"></div></details>
       </div>
-      <div class="table" id="models" hidden></div>
-      <div class="table" id="sessions" hidden></div>
+      <div id="model-analysis" hidden>
+        <p class="usage-chart-summary" id="model-caption"></p>
+        <div class="model-chart" id="model-chart"></div>
+        <details><summary>查看模型明细</summary><div class="table" id="models"></div></details>
+      </div>
+      <div id="session-analysis" hidden>
+        <p class="usage-chart-summary" id="session-caption"></p>
+        <ol class="session-chart" id="session-chart"></ol>
+        <details><summary>查看会话明细</summary><div class="table" id="sessions"></div></details>
+      </div>
     </section>
     <p class="muted">套餐额度 · DSH 未提供</p>
   </div>
@@ -161,6 +199,26 @@ export function connectDashboard(root, openBudgetSettings) {
     return number.format(count) + (row.reported[field] < row.calls ? '（部分）' : '')
   }
 
+  function chartElement(tag, className, label) {
+    const node = document.createElement(tag)
+    node.className = className
+    if (label !== undefined) node.textContent = label
+    return node
+  }
+
+  function exactAmount(node, amount) {
+    if (amount == null) node.removeAttribute('title')
+    else node.title = `${number.format(amount)} Token`
+  }
+
+  function pointLabel(label, row) {
+    return `${label} · ${row?.amounts.totalTokens == null ? '暂无可用总量' : value(row, 'totalTokens') + ' Token'}`
+  }
+
+  function partial(row) {
+    return row.reported.totalTokens < row.calls
+  }
+
   function renderTable(selector, rows, label) {
     const container = element(selector)
     container.replaceChildren()
@@ -200,34 +258,147 @@ export function connectDashboard(root, openBudgetSettings) {
   function renderChart() {
     const chart = element('#trend-chart')
     const series = seriesFor(data, element('#period').value, days)
-    const maximum = Math.max(1, ...series.map(entry => entry.row?.amounts.totalTokens ?? 0))
-    const step = Math.ceil(series.length / 7)
-    chart.style.setProperty('--columns', String(series.length))
-    chart.replaceChildren(...series.map(({ label, short, row }, index) => {
-      const bar = document.createElement('div')
-      const total = row?.amounts.totalTokens ?? null
-      bar.className = 'day-bar'
-      bar.title = `${label} · ${row ? value(row, 'totalTokens') + ' Token' : '暂无用量'}`
-      bar.toggleAttribute('data-empty', total === null)
-      bar.toggleAttribute('data-partial', Boolean(row && row.reported.totalTokens < row.calls))
-      const fill = document.createElement('span')
-      fill.style.setProperty('--height', `${Math.max(4, ((total ?? 0) / maximum) * 100)}%`)
-      const tick = document.createElement('small')
-      if (index % step === 0 || index === series.length - 1) tick.textContent = short
-      bar.append(fill, tick)
-      return bar
+    const totals = series.map(entry => entry.row?.amounts.totalTokens ?? null)
+    const caption = element('#trend-caption')
+    chart.replaceChildren()
+    chart.hidden = totals.every(total => total === null)
+    caption.textContent = chart.hidden ? '所选范围暂无趋势数据'
+      : data.failedSessions || series.some(({ row }) => row && partial(row))
+        ? 'Token 总量 · 部分数据' : 'Token 总量'
+    if (chart.hidden) return
+
+    const maximum = Math.ceil(Math.max(2, ...totals) / 2) * 2
+    const heights = totals.map(total => total === null ? null : total / maximum * 100)
+    const scale = chartElement('div', 'trend-scale')
+    for (const tick of [maximum, Math.round(maximum / 2), 0]) {
+      scale.append(chartElement('span', '', formatTokenAmount(tick)))
+    }
+    const plot = chartElement('div', 'trend-plot')
+    const columns = chartElement('div', 'trend-series')
+    const ticks = chartElement('div', 'trend-ticks')
+    const mode = element('#trend-type').value
+    columns.dataset.chart = mode
+    columns.style.setProperty('--columns', String(series.length))
+    const tickCount = Math.min(4, series.length)
+    const tickIndices = new Set(Array.from({ length: tickCount }, (_, index) =>
+      Math.round(index * (series.length - 1) / Math.max(1, tickCount - 1))))
+
+    for (const [index, { label, short, row }] of series.entries()) {
+      const slot = chartElement('div', 'trend-slot')
+      slot.title = pointLabel(label, row)
+      slot.setAttribute('aria-label', slot.title)
+      const height = heights[index]
+      if (height !== null) {
+        const mark = chartElement('span', 'trend-mark')
+        mark.style.setProperty('--height', `${height}%`)
+        mark.toggleAttribute('data-partial', partial(row))
+        slot.append(mark)
+        const nextHeight = heights[index + 1]
+        if (mode === 'line' && nextHeight != null) {
+          const start = 100 - height
+          const end = 100 - nextHeight
+          const segment = chartElement('span', 'trend-segment')
+          segment.style.clipPath = `polygon(0 calc(${start}% - 1px), 100% calc(${end}% - 1px), 100% calc(${end}% + 1px), 0 calc(${start}% + 1px))`
+          slot.prepend(segment)
+        }
+      }
+      columns.append(slot)
+      if (tickIndices.has(index)) {
+        const tick = chartElement('span', '', short)
+        tick.style.left = `${(index + 0.5) / series.length * 100}%`
+        ticks.append(tick)
+      }
+    }
+    plot.append(chartElement('div', 'trend-grid'), columns)
+    chart.append(scale, plot, chartElement('div', ''), ticks)
+  }
+
+  function renderModels(rows) {
+    const chart = element('#model-chart')
+    const caption = element('#model-caption')
+    chart.replaceChildren()
+    const measured = rows.filter(row => row.amounts.totalTokens > 0)
+    const total = measured.reduce((sum, row) => sum + row.amounts.totalTokens, 0)
+    const incomplete = data.failedSessions || rows.some(row => partial(row) || row.amounts.totalTokens === null)
+    caption.textContent = total > 0 ? `模型占比 · ${incomplete ? '按已知总量' : '所选范围'}`
+      : rows.some(row => row.amounts.totalTokens === 0) ? '已知用量为 0 Token，暂无占比' : '所选范围暂无模型用量'
+    if (!total) return
+
+    const segments = measured.slice(0, 6).map(row => ({
+      name: row.label, amount: row.amounts.totalTokens, label: pointLabel(row.label, row),
     }))
-    element('#trend-caption').textContent = series.some(entry => entry.row?.amounts.totalTokens != null)
-      ? 'Token 总量' : '所选范围暂无趋势数据'
+    if (measured.length > 6) {
+      const rest = measured.slice(6)
+      const amount = rest.reduce((sum, row) => sum + row.amounts.totalTokens, 0)
+      segments.push({ name: `其他 ${rest.length} 个模型`, amount, label: `其他模型 · ${number.format(amount)} Token` })
+    }
+
+    const svgNode = name => document.createElementNS('http://www.w3.org/2000/svg', name)
+    const ring = chartElement('div', 'model-ring')
+    const svg = svgNode('svg')
+    svg.setAttribute('viewBox', '0 0 104 104')
+    svg.setAttribute('aria-hidden', 'true')
+    const legend = chartElement('ul', 'model-legend')
+    let offset = 0
+    for (const [index, { name, amount, label }] of segments.entries()) {
+      const share = amount / total
+      const color = chartColors[index]
+      const arc = svgNode('circle')
+      for (const [key, value] of Object.entries({ cx: 52, cy: 52, r: 42, stroke: color, pathLength: 100,
+        'stroke-dasharray': `${share * 100} 100`, 'stroke-dashoffset': -offset })) arc.setAttribute(key, value)
+      const tip = svgNode('title')
+      tip.textContent = `${label} · ${percent.format(share)}`
+      arc.append(tip)
+      svg.append(arc)
+      offset += share * 100
+
+      const item = chartElement('li', '')
+      item.title = tip.textContent
+      const legendName = chartElement('span', 'legend-name', name)
+      legendName.style.setProperty('--swatch', color)
+      item.append(legendName, chartElement('strong', '', percent.format(share)))
+      legend.append(item)
+    }
+    const ringTotal = chartElement('span', 'ring-total', formatTokenAmount(total))
+    exactAmount(ringTotal, total)
+    ring.append(svg, ringTotal)
+    chart.append(ring, legend)
+  }
+
+  function renderSessions(rows) {
+    const chart = element('#session-chart')
+    const measured = rows.filter(row => row.amounts.totalTokens !== null)
+    const shown = measured.slice(0, 8)
+    const maximum = Math.max(1, shown[0]?.amounts.totalTokens ?? 0)
+    const incomplete = data.failedSessions || rows.some(row => partial(row) || row.amounts.totalTokens === null)
+    element('#session-caption').textContent = shown.length
+      ? `用量前 ${shown.length} 个会话${incomplete ? ' · 按已知总量' : ''}`
+      : '所选范围暂无会话用量'
+    chart.replaceChildren(...shown.map(row => {
+      const item = chartElement('li', '')
+      item.title = pointLabel(row.label, row)
+      const label = chartElement('div', 'rank-label')
+      const amount = `${formatTokenAmount(row.amounts.totalTokens)}${partial(row) ? '（部分）' : ''}`
+      label.append(chartElement('span', 'rank-name', row.label), chartElement('strong', '', amount))
+      const track = chartElement('div', 'rank-track')
+      const fill = chartElement('span', 'rank-fill')
+      fill.style.width = `${row.amounts.totalTokens / maximum * 100}%`
+      fill.toggleAttribute('data-partial', partial(row))
+      track.append(fill)
+      item.append(label, track)
+      return item
+    }))
   }
 
   function renderView() {
     if (!data) return
     element('#series-chart').hidden = view !== 'history'
-    element('#models').hidden = view !== 'models'
-    element('#sessions').hidden = view !== 'sessions'
+    element('#model-analysis').hidden = view !== 'models'
+    element('#session-analysis').hidden = view !== 'sessions'
     const { rows, label } = displayed()
     if (view === 'history') renderChart()
+    if (view === 'models') renderModels(rows)
+    if (view === 'sessions') renderSessions(rows)
     renderTable(`#${view}`, rows, label)
     element('#export-usage').disabled = rows.length === 0
   }
@@ -238,18 +409,23 @@ export function connectDashboard(root, openBudgetSettings) {
     const meta = element('#budget-meta')
     const progress = element('#budget-progress')
     const evaluated = result.state === 'active' || result.state === 'reached'
+    exactAmount(label, evaluated ? result.remaining : null)
+    meta.removeAttribute('title')
     label.toggleAttribute('data-empty', !evaluated)
     progress.hidden = !evaluated
     element('#budget-settings').textContent = result.state === 'unset' ? '设置预算' : '编辑预算'
     if (!evaluated) {
       label.textContent = result.state === 'unset' ? '未设置' : '等待用量'
-      meta.textContent = result.state === 'unknown' ? `每日上限 ${number.format(result.limit)} Token` : ''
+      meta.textContent = result.state === 'unknown' ? `每日上限 ${formatTokenAmount(result.limit)} Token` : ''
+      exactAmount(meta, result.limit)
       return
     }
-    label.textContent = result.state === 'reached' ? '已达预算' : `${result.partial ? '最多剩余' : '剩余'} ${number.format(result.remaining)}`
-    progress.value = Math.min(100, (result.used / result.limit) * 100)
+    label.textContent = result.state === 'reached' ? '已达预算' : `${result.partial ? '最多剩余' : '剩余'} ${formatTokenAmount(result.remaining)}`
+    const ratio = result.used / result.limit
+    progress.value = Math.min(100, ratio * 100)
     progress.toggleAttribute('data-over', result.state === 'reached')
-    meta.textContent = `${result.partial ? '已知用量' : '已用'} ${number.format(result.used)} / ${number.format(result.limit)} Token`
+    meta.textContent = `${result.partial ? '至少已用' : '已用'} ${percent.format(ratio)} · ${formatTokenAmount(result.used)} / ${formatTokenAmount(result.limit)} Token`
+    meta.title = `${number.format(result.used)} / ${number.format(result.limit)} Token`
   }
 
   for (const tab of root.querySelectorAll('#usage-tabs button')) {
@@ -260,6 +436,7 @@ export function connectDashboard(root, openBudgetSettings) {
     })
   }
   element('#period').addEventListener('change', renderView)
+  element('#trend-type').addEventListener('change', renderView)
   element('#budget-settings').addEventListener('click', openBudgetSettings)
   element('#export-usage').addEventListener('click', () => {
     if (!data) return
@@ -285,25 +462,31 @@ export function connectDashboard(root, openBudgetSettings) {
       days = Number(range)
       const total = data.today.amounts.totalTokens
       const hero = element('#today-total')
-      hero.textContent = total === null ? '暂无可用总量' : number.format(total)
+      hero.textContent = total === null ? '暂无可用总量' : `${formatTokenAmount(total)} Token`
+      exactAmount(hero, total)
       hero.toggleAttribute('data-empty', total === null)
       const incomplete = data.failedSessions > 0 || data.today.reported.totalTokens < data.today.calls
       element('#today-meta').textContent = data.today.calls === 0
         ? '今日暂无结算记录'
-        : `${incomplete ? '已知用量 · ' : ''}${number.format(data.today.calls)} 次结算 · Token`
+        : `${incomplete ? '部分数据 · ' : ''}${number.format(data.today.calls)} 次结算`
       const today = element('#today')
       today.replaceChildren(...fields.slice(1).map(([field, label]) => {
         const item = document.createElement('div')
         const term = document.createElement('dt')
         const description = document.createElement('dd')
         term.textContent = label
-        description.textContent = value(data.today, field)
+        const amount = data.today.amounts[field]
+        description.textContent = amount === null ? '—'
+          : `${formatTokenAmount(amount)}${data.today.reported[field] < data.today.calls ? '（部分）' : ''}`
+        exactAmount(description, amount)
         item.append(term, description)
         return item
       }))
-      element('#recent').textContent = data.recent
-        ? `最近结算 ${data.recent.model ?? '未知模型'} · ${data.recent.totalTokens == null ? '总量未报告' : number.format(data.recent.totalTokens) + ' Token'} · ${new Date(data.recent.time).toLocaleString('zh-CN')}`
+      const recent = element('#recent')
+      recent.textContent = data.recent
+        ? `最近结算 ${data.recent.model ?? '未知模型'} · ${data.recent.totalTokens == null ? '总量未报告' : formatTokenAmount(data.recent.totalTokens) + ' Token'} · ${new Date(data.recent.time).toLocaleString('zh-CN')}`
         : '所选范围暂无已结算用量。'
+      exactAmount(recent, data.recent?.totalTokens)
       renderBudget()
       renderView()
     },

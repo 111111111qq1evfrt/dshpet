@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseTokenAmount, tokenInput } from '../src/token-amount.js'
+import { formatTokenAmount, parseTokenAmount, tokenInput } from '../src/token-amount.js'
+
+test('compact Token totals preserve zero and promote rounded unit boundaries', () => {
+  for (const [count, label] of [[0, '0'], [999, '999'], [1000, '1K'], [999994, '999.99K'],
+    [999995, '1M'], [17826956, '17.83M'], [999994999, '999.99M'], [999995000, '1B']]) {
+    assert.equal(formatTokenAmount(count), label)
+  }
+})
 
 test('accepts compact, grouped and full-width Token budgets', () => {
   assert.equal(parseTokenAmount('500k'), 500000)

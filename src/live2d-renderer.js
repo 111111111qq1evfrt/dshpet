@@ -1,5 +1,6 @@
 import { Application, Assets, extensions } from 'pixi.js'
 import { Live2DModel, Live2DPlugin, MotionPriority } from 'untitled-pixi-live2d-engine/cubism'
+import { createDragonMotion } from './dragon-motion.js'
 import { createReactionSelector } from './live2d-reactions.js'
 
 extensions.add(Live2DPlugin)
@@ -40,6 +41,7 @@ export async function mount(target, settings, signal) {
       ticker: app.ticker, autoHitTest: false, autoFocus: false, anchorMode: 'drawable',
     })
     const core = model.internalModel.coreModel.getModel()
+    const dragonMotion = createDragonMotion(core.parameters.ids)
     if (!core.drawables.renderOrders && core.renderOrders) {
       // Cubism 5.3 moved render orders from Drawables to the Core model.
       if (core.renderOrders.length !== core.drawables.count) throw new Error('当前渲染器尚不支持含离屏绘制的 Cubism 模型。')
@@ -52,18 +54,27 @@ export async function mount(target, settings, signal) {
     if (naturalWidth <= 0 || naturalHeight <= 0) throw new Error('模型尺寸无效。')
 
     model.anchor.set(0.5, 1)
+    const bottom = dragonMotion ? 6 : 2
     function fit() {
       const width = target.clientWidth
       const height = target.clientHeight
       if (width < 1 || height < 1) return
       app.renderer.resize(width, height)
-      model.scale.set(Math.min(width / naturalWidth, height / naturalHeight) * 0.97)
-      model.position.set(width / 2, height - 2)
+      model.scale.set(Math.min(width / naturalWidth, height / naturalHeight) * (dragonMotion ? 0.88 : 0.97))
+      model.position.set(width / 2, height - bottom)
     }
     target.append(app.canvas)
     fit()
     observer = new ResizeObserver(fit)
     observer.observe(target)
+    if (dragonMotion) {
+      app.ticker.add(ticker => {
+        const { x, y, rotation } = dragonMotion.advance(ticker.deltaMS)
+        const { width, height } = app.renderer.screen
+        model.position.set(width / 2 + height * x, height - bottom + height * y)
+        model.rotation = rotation
+      })
+    }
     const selectReaction = createReactionSelector(settings.FileReferences)
     const expressions = model.internalModel.motionManager.expressionManager
     let phase = 'idle'
@@ -101,7 +112,8 @@ export async function mount(target, settings, signal) {
         const temporary = next === 'tap' || next === 'alerts'
         if (!temporary && next === phase) return
         const reaction = selectReaction(next)
-        if (temporary && !reaction.motion && !reaction.expression) return
+        if (temporary && !reaction.motion && !reaction.expression && !dragonMotion) return
+        dragonMotion?.react(next, reaction.motion?.index)
         window.clearTimeout(reactionTimeout)
         playReaction(reaction)
         if (temporary) {

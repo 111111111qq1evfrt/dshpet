@@ -124,6 +124,7 @@ export function connectModels(root, host, savePreferences, lifetime) {
     modelRequest?.abort()
     const controller = new AbortController()
     modelRequest = controller
+    host.toggleAttribute('data-model-loading', Boolean(id))
     modelWork = modelWork.then(() => renderModel(id, controller)).catch(error => {
       if (!controller.signal.aborted) status.textContent = error.message || 'Live2D 模型加载失败。'
     })
@@ -167,12 +168,21 @@ export function connectModels(root, host, savePreferences, lifetime) {
       host.setAttribute('data-live2d', '')
       view.show(!hidden)
       view.react(phase)
+      if (!hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        target.querySelector('canvas')?.animate([
+          { opacity: 0, transform: 'translateY(5px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ], { duration: 280, easing: 'ease-out' })
+      }
       status.textContent = `已加载 ${data.name}。`
     } catch (error) {
       if (!signal.aborted) status.textContent = error.message || 'Live2D 模型加载失败。'
     } finally {
       for (const url of pendingURLs) URL.revokeObjectURL(url)
-      if (modelRequest === controller) modelRequest = undefined
+      if (modelRequest === controller) {
+        modelRequest = undefined
+        host.removeAttribute('data-model-loading')
+      }
     }
   }
 

@@ -1,4 +1,13 @@
 const powers = { K: 1000n, M: 1000000n, B: 1000000000n }
+const compactNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
+
+export function formatTokenAmount(value) {
+  for (const unit of ['B', 'M', 'K']) {
+    const factor = Number(powers[unit])
+    if (value >= factor - factor / 200000) return compactNumber.format(value / factor) + unit
+  }
+  return String(value)
+}
 
 export function parseTokenAmount(text) {
   if (typeof text !== 'string') return null

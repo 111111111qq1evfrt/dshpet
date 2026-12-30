@@ -51,4 +51,4 @@ GPT 龙娘 Q 版沿用上游 Cubism 工作模型，本地另配待机、点击�
 
 Windows Desktop 配置的文件位于 `%USERPROFILE%\.dsh\profiles\desktop\dshpet\ai.local.json`。填入 `apiKey`，`model` 默认使用 `agnes-3.0-flash`，可改为 Agnes 后台提供的模型 ID。
 
-保存后重新打开桌宠右键菜单中的「问问桌宠」。问答使用 `https://api.agnes-ai.cn/v1`，点击发送才会向 Agnes 发起请求；勾选「附带今日用量与日预算」才会附带这两项汇总值。问答没有独立的服务器依赖，API Key 文件保存在本地配置档。
+保存后从桌宠右键菜单打开「问问桌宠」。输入栏显示在角色旁边，按 Enter 或点击「发送」提交。回答直接出现在桌宠气泡中，长回复可以滚动查看。问答使用 `https://api.agnes-ai.cn/v1`，提交后才会向 Agnes 发起请求。勾选「附带今日用量与日预算」才会附带这两项汇总值。API Key 文件保存在本地配置档。

@@ -1,8 +1,8 @@
 import { connectModels } from './client-models.js'
 import { chatMarkup, chatStyles, connectChat } from './client-chat.js'
 import { connectDashboard, dashboardMarkup, dashboardStyles } from './dashboard.js'
-import { locateMenu } from './menu-position.js'
-import { parseTokenAmount, tokenInput } from './token-amount.js'
+import { locateBubble, locateMenu } from './menu-position.js'
+import { formatTokenAmount, parseTokenAmount, tokenInput } from './token-amount.js'
 
 const lines = {
   greet: ['你好，我在这里。', '回来啦，要继续刚才的任务吗？', '我在窗边看着呢。', '随时叫我，我就在这儿。', '今天也来写点好东西吧。', '我到位了，开工吧。'],
@@ -60,6 +60,24 @@ window.__ModuleLoader__.load({
           #pet { border-radius: 18px; padding: 10px 16px; background: var(--pet-accent); touch-action: none; }
           #pet[data-compact] { border-radius: 8px; padding: 6px 10px; }
           :host([data-live2d]:not([data-pet-hidden])) #pet { display: none; }
+          #pet-loading { display: none; gap: 3px; align-items: center; margin-inline-start: 5px; }
+          :host([data-model-loading]:not([data-pet-hidden])) #pet-loading { display: inline-flex; }
+          #pet-loading span {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pet-loading-pulse 800ms ease-in-out infinite alternate;
+          }
+          #pet-loading span:nth-child(2) { animation-delay: 110ms; }
+          #pet-loading span:nth-child(3) { animation-delay: 220ms; }
+          @keyframes pet-loading-pulse {
+            from { opacity: 0.35; transform: translateY(0); }
+            to { opacity: 1; transform: translateY(-3px); }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            #pet-loading span { animation: none; }
+          }
           #activity-label {
             position: absolute;
             right: 0;
@@ -83,15 +101,24 @@ window.__ModuleLoader__.load({
           }
           #pet-model canvas { display: block; pointer-events: none; }
           output {
-            position: absolute;
-            right: 0;
-            bottom: calc(100% + 8px);
+            position: fixed;
+            z-index: 2;
+            box-sizing: border-box;
             width: max-content;
-            max-width: min(240px, 75vw);
+            max-width: min(240px, calc(100vw - 16px));
+            max-height: calc(100vh - 16px);
+            overflow: auto;
+            overflow-wrap: anywhere;
             border: 1px solid var(--pet-border);
             border-radius: 12px;
             padding: 8px 12px;
             background: var(--pet-panel);
+          }
+          output[data-assistant] {
+            max-width: min(330px, calc(100vw - 16px));
+            max-height: min(240px, calc(100vh - 16px));
+            white-space: pre-wrap;
+            line-height: 1.5;
           }
           #menu {
             position: fixed;
@@ -226,7 +253,7 @@ window.__ModuleLoader__.load({
           ${chatStyles}
         </style>
         <div id="pet-model" role="button" tabindex="0" aria-label="Live2D 角色" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" hidden></div>
-        <button id="pet" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">桌宠</button>
+        <button id="pet" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">桌宠<span id="pet-loading" aria-hidden="true"><span></span><span></span><span></span></span></button>
         <span id="activity-label" aria-hidden="true" hidden></span>
         <output hidden aria-live="polite"></output>
         <div id="menu" role="menu" aria-label="桌宠菜单" hidden>
@@ -299,6 +326,7 @@ window.__ModuleLoader__.load({
       const button = root.querySelector('#pet')
       const modelButton = root.querySelector('#pet-model')
       const bubble = root.querySelector('output')
+      const composer = root.querySelector('#chat-form')
       const menu = root.querySelector('#menu')
       const menuItems = [...menu.querySelectorAll('button')]
       const open = root.querySelector('#open-monitor')
@@ -317,7 +345,6 @@ window.__ModuleLoader__.load({
       const activityLabel = root.querySelector('#activity-label')
       const notice = root.querySelector('#notice')
       const lifetime = new AbortController()
-      const number = new Intl.NumberFormat('zh-CN')
       const size = root.querySelector('#pet-size')
       const activityBubbles = root.querySelector('#activity-bubbles')
       let bubbleTimeout
@@ -339,7 +366,7 @@ window.__ModuleLoader__.load({
       let reporting = false
       const models = connectModels(root, host, savePreferences, lifetime)
       const dashboard = connectDashboard(root, () => openSettingsPanel(settings.elements.day))
-      const chat = connectChat(root, lifetime, text => showBubble(text, 6000), focusPet)
+      const chat = connectChat(root, lifetime, showBubble, focusPet)
 
       function currentPet() {
         return modelButton.hidden ? button : modelButton
@@ -365,7 +392,9 @@ window.__ModuleLoader__.load({
         const bottom = Math.max(8, Math.min(window.innerHeight - height - 8, position?.bottom ?? 24))
         host.style.right = `${right}px`
         host.style.bottom = `${bottom}px`
-        positionMenu()
+        positionPopup(menu)
+        positionPopup(composer)
+        positionPopup(bubble, locateBubble)
       }
 
       function applyPreferences(value) {
@@ -434,11 +463,23 @@ window.__ModuleLoader__.load({
         })
       }
 
-      function showBubble(text, duration) {
+      function hideBubble() {
         window.clearTimeout(bubbleTimeout)
+        bubble.hidden = true
+        bubble.removeAttribute('data-assistant')
+        bubble.removeAttribute('tabindex')
+      }
+
+      function showBubble(text, duration) {
+        const assistant = duration === undefined
+        if (!assistant && bubble.hasAttribute('data-assistant')) return
+        window.clearTimeout(bubbleTimeout)
+        bubble.toggleAttribute('data-assistant', assistant)
+        if (assistant) bubble.tabIndex = 0
         bubble.textContent = text
         bubble.hidden = false
-        bubbleTimeout = window.setTimeout(() => { bubble.hidden = true }, duration)
+        positionPopup(bubble, locateBubble)
+        if (!assistant) bubbleTimeout = window.setTimeout(hideBubble, duration)
       }
 
       function variant(kind) {
@@ -452,17 +493,18 @@ window.__ModuleLoader__.load({
         if (used === null) return snapshot.failedSessions || snapshot.today.calls
           ? '今天的总用量暂时读不到。' : '今天还没有已结算的 Token 用量。'
         const partial = snapshot.failedSessions > 0 || snapshot.today.reported.totalTokens < snapshot.today.calls
-        const headline = `今天${partial ? '至少' : '已'}用了 ${number.format(used)} Token。`
+        const headline = `今天${partial ? '至少' : '已'}用了 ${formatTokenAmount(used)} Token。`
         const limit = preferences.budget?.day
         if (limit == null) return headline
         if (used >= limit) return `${headline} 今天的预算已经用完。`
-        return `${headline} 日预算${partial ? '最多' : '还'}剩 ${number.format(limit - used)} Token。`
+        return `${headline} 日预算${partial ? '最多' : '还'}剩 ${formatTokenAmount(limit - used)} Token。`
       }
 
       async function reportToday() {
         if (reporting) return
         reporting = true
         showMenu(false)
+        hideBubble()
         showBubble('我看看今天的用量。', 2500)
         try {
           const response = await fetch('api/dshpet.usage?days=1', { signal: lifetime.signal, cache: 'no-store' })
@@ -506,7 +548,7 @@ window.__ModuleLoader__.load({
             if (completed) {
               const total = message.completion?.totalTokens
               text += Number.isSafeInteger(total) && total >= 0
-                ? ` 本轮用了 ${number.format(total)} Token。`
+                ? ` 本轮用了 ${formatTokenAmount(total)} Token。`
                 : ' 本轮 Token 用量暂不可用。'
             }
             showBubble(text, completed ? 5500 : important ? 4200 : 2800)
@@ -519,7 +561,7 @@ window.__ModuleLoader__.load({
           const periods = { day: '每日', week: '每周', month: '每月' }
           const labels = message.alerts.map(alert => {
             const kind = alert.kind === 'threshold' ? '今日用量阈值' : `${periods[alert.period]}预算`
-            return `${kind} ${number.format(alert.limit)} Token`
+            return `${kind} ${formatTokenAmount(alert.limit)} Token`
           })
           applyPreferences({ ...preferences, hidden: false })
           showMenu(false)
@@ -556,12 +598,12 @@ window.__ModuleLoader__.load({
         }
       }
 
-      function positionMenu() {
-        if (menu.hidden) return
-        const { left, top } = locateMenu(currentPet().getBoundingClientRect(), menu.getBoundingClientRect(), {
+      function positionPopup(popup, locate = locateMenu) {
+        if (popup.hidden) return
+        const { left, top } = locate(currentPet().getBoundingClientRect(), popup.getBoundingClientRect(), {
           width: window.innerWidth, height: window.innerHeight,
         })
-        Object.assign(menu.style, { left: `${left}px`, top: `${top}px` })
+        Object.assign(popup.style, { left: `${left}px`, top: `${top}px` })
       }
 
       function showMenu(visible) {
@@ -569,8 +611,9 @@ window.__ModuleLoader__.load({
         button.setAttribute('aria-expanded', String(visible))
         modelButton.setAttribute('aria-expanded', String(visible))
         if (visible) {
-          bubble.hidden = true
-          positionMenu()
+          chat.close(false)
+          hideBubble()
+          positionPopup(menu)
           open.focus()
         }
       }
@@ -641,6 +684,8 @@ window.__ModuleLoader__.load({
           return
         }
         showMenu(false)
+        chat.close(false)
+        hideBubble()
         models.react('tap')
         const custom = preferences.greeting && preferences.greeting !== '你好，我在这里。'
         const recentlyRead = latestUsage && Date.now() - latestUsage.generatedAt < 5 * 60 * 1000
@@ -654,6 +699,11 @@ window.__ModuleLoader__.load({
         showMenu(menu.hidden)
       }
       function menuKey(event) {
+        if (event.key === 'Escape' && bubble.hasAttribute('data-assistant')) {
+          event.preventDefault()
+          hideBubble()
+          return
+        }
         if (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey)) return
         event.preventDefault()
         showMenu(true)
@@ -718,6 +768,7 @@ window.__ModuleLoader__.load({
         closeMonitor(false)
         closeSettingsPanel(false)
         chat.open()
+        positionPopup(composer)
       })
       root.querySelector('#open-settings').addEventListener('click', () => openSettingsPanel())
       root.querySelector('#report-today').addEventListener('click', reportToday)
@@ -773,6 +824,11 @@ window.__ModuleLoader__.load({
       settingsPanel.addEventListener('keydown', event => {
         if (event.key === 'Escape') closeSettingsPanel()
       })
+      bubble.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return
+        hideBubble()
+        focusPet()
+      })
       menu.addEventListener('keydown', event => {
         if (event.key === 'Escape' || event.key === 'Tab') {
           showMenu(false)
@@ -818,7 +874,12 @@ window.__ModuleLoader__.load({
       petObserver.observe(host)
       drag.addEventListener('lostpointercapture', rememberGeometry)
       document.addEventListener('pointerdown', event => {
-        if (!menu.hidden && !event.composedPath().includes(host)) showMenu(false)
+        const path = event.composedPath()
+        if (!path.includes(composer)) chat.close(false)
+        if (!path.includes(host)) {
+          if (!menu.hidden) showMenu(false)
+          if (bubble.hasAttribute('data-assistant')) hideBubble()
+        }
       }, { signal: lifetime.signal })
 
       document.body.append(host)

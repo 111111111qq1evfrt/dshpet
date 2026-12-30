@@ -17,3 +17,13 @@ export function locateMenu(anchor, menu, viewport) {
 
   return { left: clamp(x, menu.width, viewport.width), top: clamp(y, menu.height, viewport.height) }
 }
+
+export function locateBubble(anchor, bubble, viewport) {
+  const margin = 8
+  const above = anchor.top - bubble.height - margin
+  const below = anchor.bottom + margin
+  const left = Math.max(margin, Math.min(anchor.right - bubble.width, viewport.width - bubble.width - margin))
+  if (above >= margin) return { left, top: above }
+  if (below + bubble.height <= viewport.height - margin) return { left, top: below }
+  return locateMenu(anchor, bubble, viewport)
+}
