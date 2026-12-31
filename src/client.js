@@ -59,6 +59,7 @@ window.__ModuleLoader__.load({
             outline-offset: 3px;
           }
           #pet { border-radius: 18px; padding: 10px 16px; background: var(--pet-accent); touch-action: none; }
+          #pet, #pet-model { user-select: none; }
           #pet[data-compact] { border-radius: 8px; padding: 6px 10px; }
           :host([data-live2d]:not([data-pet-hidden])) #pet { display: none; }
           #pet-loading { display: none; gap: 3px; align-items: center; margin-inline-start: 5px; }
@@ -101,6 +102,7 @@ window.__ModuleLoader__.load({
             touch-action: none;
           }
           #pet-model canvas { display: block; pointer-events: none; }
+          #pet-model img { -webkit-user-drag: none; }
           .whale-sprite { position: absolute; inset: 0; pointer-events: none; transition: opacity 160ms ease; }
           .whale-sprite img {
             position: absolute;
