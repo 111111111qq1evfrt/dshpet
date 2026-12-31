@@ -1,0 +1,1013 @@
+{
+  "format": "whale-sprites",
+  "motions": {
+    "SittingIdle": {
+      "label": "坐姿待机",
+      "template": "motion-templates/SittingIdle.motion3.json",
+      "image": "frames/sitting-desk.webp",
+      "expression": "Normal",
+      "duration": 4.0,
+      "loop": true
+    },
+    "StandUp": {
+      "label": "起身",
+      "template": "motion-templates/StandUp.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Normal",
+      "duration": 1.6,
+      "loop": false
+    },
+    "StandingIdle": {
+      "label": "站姿待机",
+      "template": "motion-templates/StandingIdle.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Normal",
+      "duration": 4.0,
+      "loop": true
+    },
+    "SitDown": {
+      "label": "坐下",
+      "template": "motion-templates/SitDown.motion3.json",
+      "image": "frames/sitting-desk.webp",
+      "expression": "Normal",
+      "duration": 1.6,
+      "loop": false
+    },
+    "WalkLeft": {
+      "label": "向左走",
+      "template": "motion-templates/WalkLeft.motion3.json",
+      "image": "frames/walk-right.webp",
+      "expression": "Happy",
+      "duration": 0.8,
+      "loop": true
+    },
+    "WalkRight": {
+      "label": "向右走",
+      "template": "motion-templates/WalkRight.motion3.json",
+      "image": "frames/walk-right.webp",
+      "expression": "Happy",
+      "duration": 0.8,
+      "loop": true
+    },
+    "Run": {
+      "label": "小跑",
+      "template": "motion-templates/Run.motion3.json",
+      "image": "frames/run-right.webp",
+      "expression": "Excited",
+      "duration": 0.5,
+      "loop": true
+    },
+    "Turn": {
+      "label": "转身",
+      "template": "motion-templates/Turn.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Normal",
+      "duration": 0.6,
+      "loop": false
+    },
+    "Jump": {
+      "label": "跳跃",
+      "template": "motion-templates/Jump.motion3.json",
+      "image": "frames/jump.webp",
+      "expression": "Excited",
+      "duration": 0.9,
+      "loop": false
+    },
+    "Dragged": {
+      "label": "提起",
+      "template": "motion-templates/Dragged.motion3.json",
+      "image": "frames/dragged-lifted.webp",
+      "expression": "Scared",
+      "duration": 1.0,
+      "loop": true
+    },
+    "Fall": {
+      "label": "下落",
+      "template": "motion-templates/Fall.motion3.json",
+      "image": "frames/dragged-lifted.webp",
+      "expression": "Shocked",
+      "duration": 0.7,
+      "loop": false
+    },
+    "Land": {
+      "label": "落地",
+      "template": "motion-templates/Land.motion3.json",
+      "image": "frames/jump.webp",
+      "expression": "Dizzy",
+      "duration": 0.6,
+      "loop": false
+    },
+    "Peek": {
+      "label": "探头",
+      "template": "motion-templates/Peek.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Shy",
+      "duration": 2.0,
+      "loop": true
+    },
+    "Thinking": {
+      "label": "思考",
+      "template": "motion-templates/Thinking.motion3.json",
+      "image": "frames/reading-search.webp",
+      "expression": "Confused",
+      "duration": 3.0,
+      "loop": true
+    },
+    "Typing": {
+      "label": "打字",
+      "template": "motion-templates/Typing.motion3.json",
+      "image": "frames/typing.webp",
+      "expression": "Serious",
+      "duration": 0.6,
+      "loop": true
+    },
+    "Reading": {
+      "label": "阅读",
+      "template": "motion-templates/Reading.motion3.json",
+      "image": "frames/reading-search.webp",
+      "expression": "Normal",
+      "duration": 3.0,
+      "loop": true
+    },
+    "ToolWorking": {
+      "label": "执行工具",
+      "template": "motion-templates/ToolWorking.motion3.json",
+      "image": "frames/typing.webp",
+      "expression": "Serious",
+      "duration": 1.2,
+      "loop": true
+    },
+    "Waiting": {
+      "label": "等待确认",
+      "template": "motion-templates/Waiting.motion3.json",
+      "image": "frames/waiting-board.webp",
+      "expression": "Confused",
+      "duration": 2.4,
+      "loop": true
+    },
+    "Success": {
+      "label": "庆祝",
+      "template": "motion-templates/Success.motion3.json",
+      "image": "frames/success-celebrate.webp",
+      "expression": "Excited",
+      "duration": 1.8,
+      "loop": false
+    },
+    "Fail": {
+      "label": "失败",
+      "template": "motion-templates/Fail.motion3.json",
+      "image": "frames/fail-dizzy.webp",
+      "expression": "Sad",
+      "duration": 2.0,
+      "loop": false
+    },
+    "Retry": {
+      "label": "重试",
+      "template": "motion-templates/Retry.motion3.json",
+      "image": "frames/typing.webp",
+      "expression": "Serious",
+      "duration": 1.6,
+      "loop": true
+    },
+    "Hungry": {
+      "label": "饿了",
+      "template": "motion-templates/Hungry.motion3.json",
+      "image": "frames/hungry-empty-bowl.webp",
+      "expression": "Hungry",
+      "duration": 2.4,
+      "loop": true
+    },
+    "EatToken": {
+      "label": "补充 Token",
+      "template": "motion-templates/EatToken.motion3.json",
+      "image": "frames/eat-rice.webp",
+      "expression": "Satisfied",
+      "duration": 2.0,
+      "loop": false
+    },
+    "Sleep": {
+      "label": "睡觉",
+      "template": "motion-templates/Sleep.motion3.json",
+      "image": "frames/sleep.webp",
+      "expression": "Sleepy",
+      "duration": 4.0,
+      "loop": true
+    },
+    "PatHead": {
+      "label": "摸头",
+      "template": "motion-templates/PatHead.motion3.json",
+      "image": "frames/shy-pat.webp",
+      "expression": "Love",
+      "duration": 1.4,
+      "loop": false
+    },
+    "PokeCheek": {
+      "label": "戳脸",
+      "template": "motion-templates/PokeCheek.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Shy",
+      "duration": 1.0,
+      "loop": false
+    },
+    "PullTail": {
+      "label": "拉尾巴",
+      "template": "motion-templates/PullTail.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Shocked",
+      "duration": 1.2,
+      "loop": false
+    },
+    "Wave": {
+      "label": "挥手",
+      "template": "motion-templates/Wave.motion3.json",
+      "image": "frames/wave.webp",
+      "expression": "Happy",
+      "duration": 1.6,
+      "loop": false
+    },
+    "Feed": {
+      "label": "投喂",
+      "template": "motion-templates/Feed.motion3.json",
+      "image": "frames/eat-rice.webp",
+      "expression": "Satisfied",
+      "duration": 2.2,
+      "loop": false
+    },
+    "Stretch": {
+      "label": "伸懒腰",
+      "template": "motion-templates/Stretch.motion3.json",
+      "image": "frames/jump.webp",
+      "expression": "Sleepy",
+      "duration": 2.4,
+      "loop": false
+    },
+    "Yawn": {
+      "label": "打哈欠",
+      "template": "motion-templates/Yawn.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Sleepy",
+      "duration": 2.6,
+      "loop": false
+    },
+    "Sing": {
+      "label": "哼歌动作",
+      "template": "motion-templates/Sing.motion3.json",
+      "image": "frames/sing.webp",
+      "expression": "Happy",
+      "duration": 4.0,
+      "loop": true
+    },
+    "Bubble": {
+      "label": "吹泡泡",
+      "template": "motion-templates/Bubble.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Happy",
+      "duration": 3.0,
+      "loop": false
+    },
+    "Spout": {
+      "label": "喷水",
+      "template": "motion-templates/Spout.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Excited",
+      "duration": 2.0,
+      "loop": false
+    },
+    "TailWag": {
+      "label": "摇尾巴",
+      "template": "motion-templates/TailWag.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Love",
+      "duration": 1.6,
+      "loop": true
+    },
+    "EatRice": {
+      "label": "吃饭",
+      "template": "motion-templates/EatRice.motion3.json",
+      "image": "frames/eat-rice.webp",
+      "expression": "Satisfied",
+      "duration": 3.0,
+      "loop": true
+    },
+    "Drink": {
+      "label": "喝水",
+      "template": "motion-templates/Drink.motion3.json",
+      "image": "frames/eat-rice.webp",
+      "expression": "Satisfied",
+      "duration": 2.4,
+      "loop": false
+    },
+    "Phone": {
+      "label": "看手机",
+      "template": "motion-templates/Phone.motion3.json",
+      "image": "frames/reading-search.webp",
+      "expression": "Normal",
+      "duration": 3.0,
+      "loop": true
+    },
+    "Selfie": {
+      "label": "自拍",
+      "template": "motion-templates/Selfie.motion3.json",
+      "image": "frames/wave.webp",
+      "expression": "Proud",
+      "duration": 2.2,
+      "loop": false
+    },
+    "Hammer": {
+      "label": "敲锤动作",
+      "template": "motion-templates/Hammer.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Proud",
+      "duration": 1.8,
+      "loop": false
+    },
+    "HugWhale": {
+      "label": "抱鲸鱼动作",
+      "template": "motion-templates/HugWhale.motion3.json",
+      "image": "frames/standing-master.webp",
+      "expression": "Love",
+      "duration": 3.0,
+      "loop": true
+    }
+  },
+  "expressions": {
+    "Normal": {
+      "label": "平静",
+      "image": "faces/normal.webp",
+      "template": "expression-templates/Normal.exp3.json"
+    },
+    "Happy": {
+      "label": "开心",
+      "image": "faces/happy.webp",
+      "template": "expression-templates/Happy.exp3.json"
+    },
+    "Excited": {
+      "label": "兴奋",
+      "image": "faces/excited.webp",
+      "template": "expression-templates/Excited.exp3.json"
+    },
+    "Proud": {
+      "label": "得意",
+      "image": "faces/proud.webp",
+      "template": "expression-templates/Proud.exp3.json"
+    },
+    "Shy": {
+      "label": "害羞",
+      "image": "faces/shy.webp",
+      "template": "expression-templates/Shy.exp3.json"
+    },
+    "Love": {
+      "label": "喜欢",
+      "image": "faces/love.webp",
+      "template": "expression-templates/Love.exp3.json"
+    },
+    "Star": {
+      "label": "星星眼",
+      "image": "faces/star.webp",
+      "template": "expression-templates/Star.exp3.json"
+    },
+    "Confused": {
+      "label": "疑惑",
+      "image": "faces/confused.webp",
+      "template": "expression-templates/Confused.exp3.json"
+    },
+    "Sweat": {
+      "label": "流汗",
+      "image": "faces/sweat.webp",
+      "template": "expression-templates/Sweat.exp3.json"
+    },
+    "Angry": {
+      "label": "生气",
+      "image": "faces/angry.webp",
+      "template": "expression-templates/Angry.exp3.json"
+    },
+    "Pout": {
+      "label": "嘟嘴",
+      "image": "faces/pout.webp",
+      "template": "expression-templates/Pout.exp3.json"
+    },
+    "Sad": {
+      "label": "难过",
+      "image": "faces/sad.webp",
+      "template": "expression-templates/Sad.exp3.json"
+    },
+    "Cry": {
+      "label": "哭泣",
+      "image": "faces/cry.webp",
+      "template": "expression-templates/Cry.exp3.json"
+    },
+    "Dizzy": {
+      "label": "晕眩",
+      "image": "faces/dizzy.webp",
+      "template": "expression-templates/Dizzy.exp3.json"
+    },
+    "Sleepy": {
+      "label": "困倦",
+      "image": "faces/sleepy.webp",
+      "template": "expression-templates/Sleepy.exp3.json"
+    },
+    "Hungry": {
+      "label": "饥饿",
+      "image": "faces/hungry.webp",
+      "template": "expression-templates/Hungry.exp3.json"
+    },
+    "Shocked": {
+      "label": "震惊",
+      "image": "faces/shocked.webp",
+      "template": "expression-templates/Shocked.exp3.json"
+    },
+    "Speechless": {
+      "label": "无语",
+      "image": "faces/speechless.webp",
+      "template": "expression-templates/Speechless.exp3.json"
+    },
+    "SoulOut": {
+      "label": "吐魂",
+      "image": "faces/soul-out.webp",
+      "template": "expression-templates/SoulOut.exp3.json"
+    },
+    "Tongue": {
+      "label": "吐舌",
+      "image": "faces/tongue.webp",
+      "template": "expression-templates/Tongue.exp3.json"
+    },
+    "Blank": {
+      "label": "呆住",
+      "image": "faces/blank.webp",
+      "template": "expression-templates/Blank.exp3.json"
+    },
+    "Serious": {
+      "label": "认真",
+      "image": "faces/serious.webp",
+      "template": "expression-templates/Serious.exp3.json"
+    },
+    "Scared": {
+      "label": "害怕",
+      "image": "faces/scared.webp",
+      "template": "expression-templates/Scared.exp3.json"
+    },
+    "Satisfied": {
+      "label": "满足",
+      "image": "faces/satisfied.webp",
+      "template": "expression-templates/Satisfied.exp3.json"
+    }
+  },
+  "lifeActions": [
+    "Stretch",
+    "Yawn",
+    "Sing",
+    "Bubble",
+    "Spout",
+    "TailWag",
+    "EatRice",
+    "Drink",
+    "Phone",
+    "Selfie",
+    "Hammer",
+    "HugWhale",
+    "Dance"
+  ],
+  "stickers": {
+    "001": {
+      "label": "不服气",
+      "category": "常用表情",
+      "image": "reactions/001.webp"
+    },
+    "002": {
+      "label": "开心",
+      "category": "常用表情",
+      "image": "reactions/002.webp"
+    },
+    "003": {
+      "label": "点赞",
+      "category": "常用表情",
+      "image": "reactions/003.webp"
+    },
+    "004": {
+      "label": "委屈",
+      "category": "常用表情",
+      "image": "reactions/004.webp"
+    },
+    "005": {
+      "label": "生气",
+      "category": "常用表情",
+      "image": "reactions/005.webp"
+    },
+    "006": {
+      "label": "无语",
+      "category": "常用表情",
+      "image": "reactions/006.webp"
+    },
+    "007": {
+      "label": "困了",
+      "category": "常用表情",
+      "image": "reactions/007.webp"
+    },
+    "008": {
+      "label": "谢谢",
+      "category": "常用表情",
+      "image": "reactions/008.webp"
+    },
+    "009": {
+      "label": "收到！",
+      "category": "常用表情",
+      "image": "reactions/009.webp"
+    },
+    "010": {
+      "label": "抱抱",
+      "category": "常用表情",
+      "image": "reactions/010.webp"
+    },
+    "011": {
+      "label": "震惊",
+      "category": "常用表情",
+      "image": "reactions/011.webp"
+    },
+    "012": {
+      "label": "再见",
+      "category": "常用表情",
+      "image": "reactions/012.webp"
+    },
+    "013": {
+      "label": "喜欢",
+      "category": "常用表情",
+      "image": "reactions/013.webp"
+    },
+    "014": {
+      "label": "对不起",
+      "category": "常用表情",
+      "image": "reactions/014.webp"
+    },
+    "015": {
+      "label": "开饭啦",
+      "category": "常用表情",
+      "image": "reactions/015.webp"
+    },
+    "016": {
+      "label": "加油",
+      "category": "常用表情",
+      "image": "reactions/016.webp"
+    },
+    "017": {
+      "label": "早安",
+      "category": "日常回应",
+      "image": "reactions/017.webp"
+    },
+    "018": {
+      "label": "晚安",
+      "category": "日常回应",
+      "image": "reactions/018.webp"
+    },
+    "019": {
+      "label": "在吗",
+      "category": "日常回应",
+      "image": "reactions/019.webp"
+    },
+    "020": {
+      "label": "来了",
+      "category": "日常回应",
+      "image": "reactions/020.webp"
+    },
+    "021": {
+      "label": "等一下",
+      "category": "日常回应",
+      "image": "reactions/021.webp"
+    },
+    "022": {
+      "label": "马上到",
+      "category": "日常回应",
+      "image": "reactions/022.webp"
+    },
+    "023": {
+      "label": "没问题",
+      "category": "日常回应",
+      "image": "reactions/023.webp"
+    },
+    "024": {
+      "label": "好的",
+      "category": "日常回应",
+      "image": "reactions/024.webp"
+    },
+    "025": {
+      "label": "明白",
+      "category": "日常回应",
+      "image": "reactions/025.webp"
+    },
+    "026": {
+      "label": "安排了",
+      "category": "日常回应",
+      "image": "reactions/026.webp"
+    },
+    "027": {
+      "label": "辛苦了",
+      "category": "日常回应",
+      "image": "reactions/027.webp"
+    },
+    "028": {
+      "label": "拜托了",
+      "category": "日常回应",
+      "image": "reactions/028.webp"
+    },
+    "029": {
+      "label": "笑死",
+      "category": "抽象反应",
+      "image": "reactions/029.webp"
+    },
+    "030": {
+      "label": "哈哈哈",
+      "category": "抽象反应",
+      "image": "reactions/030.webp"
+    },
+    "031": {
+      "label": "绷不住了",
+      "category": "抽象反应",
+      "image": "reactions/031.webp"
+    },
+    "032": {
+      "label": "离谱",
+      "category": "抽象反应",
+      "image": "reactions/032.webp"
+    },
+    "033": {
+      "label": "真的假的",
+      "category": "抽象反应",
+      "image": "reactions/033.webp"
+    },
+    "034": {
+      "label": "啊这",
+      "category": "抽象反应",
+      "image": "reactions/034.webp"
+    },
+    "035": {
+      "label": "好家伙",
+      "category": "抽象反应",
+      "image": "reactions/035.webp"
+    },
+    "036": {
+      "label": "我裂开了",
+      "category": "抽象反应",
+      "image": "reactions/036.webp"
+    },
+    "037": {
+      "label": "麻了",
+      "category": "抽象反应",
+      "image": "reactions/037.webp"
+    },
+    "038": {
+      "label": "破防了",
+      "category": "抽象反应",
+      "image": "reactions/038.webp"
+    },
+    "039": {
+      "label": "红温了",
+      "category": "抽象反应",
+      "image": "reactions/039.webp"
+    },
+    "040": {
+      "label": "那咋了",
+      "category": "抽象反应",
+      "image": "reactions/040.webp"
+    },
+    "041": {
+      "label": "已老实",
+      "category": "抽象反应",
+      "image": "reactions/041.webp"
+    },
+    "042": {
+      "label": "求放过",
+      "category": "抽象反应",
+      "image": "reactions/042.webp"
+    },
+    "043": {
+      "label": "我没事",
+      "category": "抽象反应",
+      "image": "reactions/043.webp"
+    },
+    "044": {
+      "label": "不想说话",
+      "category": "抽象反应",
+      "image": "reactions/044.webp"
+    },
+    "045": {
+      "label": "静静看戏",
+      "category": "抽象反应",
+      "image": "reactions/045.webp"
+    },
+    "046": {
+      "label": "吃瓜",
+      "category": "抽象反应",
+      "image": "reactions/046.webp"
+    },
+    "047": {
+      "label": "拿捏了",
+      "category": "抽象反应",
+      "image": "reactions/047.webp"
+    },
+    "048": {
+      "label": "我懂你",
+      "category": "抽象反应",
+      "image": "reactions/048.webp"
+    },
+    "049": {
+      "label": "尊嘟假嘟",
+      "category": "抽象反应",
+      "image": "reactions/049.webp"
+    },
+    "050": {
+      "label": "你礼貌吗",
+      "category": "抽象反应",
+      "image": "reactions/050.webp"
+    },
+    "051": {
+      "label": "有被冒犯",
+      "category": "抽象反应",
+      "image": "reactions/051.webp"
+    },
+    "052": {
+      "label": "大可不必",
+      "category": "抽象反应",
+      "image": "reactions/052.webp"
+    },
+    "053": {
+      "label": "退退退",
+      "category": "抽象反应",
+      "image": "reactions/053.webp"
+    },
+    "054": {
+      "label": "想你了",
+      "category": "亲密陪伴",
+      "image": "reactions/054.webp"
+    },
+    "055": {
+      "label": "贴贴",
+      "category": "亲密陪伴",
+      "image": "reactions/055.webp"
+    },
+    "056": {
+      "label": "亲亲",
+      "category": "亲密陪伴",
+      "image": "reactions/056.webp"
+    },
+    "057": {
+      "label": "爱你",
+      "category": "亲密陪伴",
+      "image": "reactions/057.webp"
+    },
+    "058": {
+      "label": "摸摸头",
+      "category": "亲密陪伴",
+      "image": "reactions/058.webp"
+    },
+    "059": {
+      "label": "别难过",
+      "category": "亲密陪伴",
+      "image": "reactions/059.webp"
+    },
+    "060": {
+      "label": "有我在",
+      "category": "亲密陪伴",
+      "image": "reactions/060.webp"
+    },
+    "061": {
+      "label": "给你花",
+      "category": "亲密陪伴",
+      "image": "reactions/061.webp"
+    },
+    "062": {
+      "label": "上班了",
+      "category": "打工摸鱼",
+      "image": "reactions/062.webp"
+    },
+    "063": {
+      "label": "下班啦",
+      "category": "打工摸鱼",
+      "image": "reactions/063.webp"
+    },
+    "064": {
+      "label": "摸鱼中",
+      "category": "打工摸鱼",
+      "image": "reactions/064.webp"
+    },
+    "065": {
+      "label": "赶工中",
+      "category": "打工摸鱼",
+      "image": "reactions/065.webp"
+    },
+    "066": {
+      "label": "我尽力了",
+      "category": "打工摸鱼",
+      "image": "reactions/066.webp"
+    },
+    "067": {
+      "label": "不想上班",
+      "category": "打工摸鱼",
+      "image": "reactions/067.webp"
+    },
+    "068": {
+      "label": "开会中",
+      "category": "打工摸鱼",
+      "image": "reactions/068.webp"
+    },
+    "069": {
+      "label": "我太难了",
+      "category": "打工摸鱼",
+      "image": "reactions/069.webp"
+    },
+    "070": {
+      "label": "CPU烧了",
+      "category": "打工摸鱼",
+      "image": "reactions/070.webp"
+    },
+    "071": {
+      "label": "救命",
+      "category": "打工摸鱼",
+      "image": "reactions/071.webp"
+    },
+    "072": {
+      "label": "让我缓缓",
+      "category": "打工摸鱼",
+      "image": "reactions/072.webp"
+    },
+    "073": {
+      "label": "充电中",
+      "category": "打工摸鱼",
+      "image": "reactions/073.webp"
+    },
+    "074": {
+      "label": "干饭人",
+      "category": "打工摸鱼",
+      "image": "reactions/074.webp"
+    },
+    "075": {
+      "label": "先吃一口",
+      "category": "打工摸鱼",
+      "image": "reactions/075.webp"
+    },
+    "076": {
+      "label": "咖啡续命",
+      "category": "打工摸鱼",
+      "image": "reactions/076.webp"
+    },
+    "077": {
+      "label": "发工资啦",
+      "category": "打工摸鱼",
+      "image": "reactions/077.webp"
+    },
+    "078": {
+      "label": "疑惑",
+      "category": "情绪状态",
+      "image": "reactions/078.webp"
+    },
+    "079": {
+      "label": "嫌弃",
+      "category": "情绪状态",
+      "image": "reactions/079.webp"
+    },
+    "080": {
+      "label": "紧张",
+      "category": "情绪状态",
+      "image": "reactions/080.webp"
+    },
+    "081": {
+      "label": "期待",
+      "category": "情绪状态",
+      "image": "reactions/081.webp"
+    },
+    "082": {
+      "label": "害羞",
+      "category": "情绪状态",
+      "image": "reactions/082.webp"
+    },
+    "083": {
+      "label": "偷笑",
+      "category": "情绪状态",
+      "image": "reactions/083.webp"
+    },
+    "084": {
+      "label": "得意",
+      "category": "情绪状态",
+      "image": "reactions/084.webp"
+    },
+    "085": {
+      "label": "心累",
+      "category": "情绪状态",
+      "image": "reactions/085.webp"
+    },
+    "086": {
+      "label": "好累",
+      "category": "情绪状态",
+      "image": "reactions/086.webp"
+    },
+    "087": {
+      "label": "饿了",
+      "category": "情绪状态",
+      "image": "reactions/087.webp"
+    },
+    "088": {
+      "label": "撑了",
+      "category": "情绪状态",
+      "image": "reactions/088.webp"
+    },
+    "089": {
+      "label": "冻住了",
+      "category": "情绪状态",
+      "image": "reactions/089.webp"
+    },
+    "090": {
+      "label": "热化了",
+      "category": "情绪状态",
+      "image": "reactions/090.webp"
+    },
+    "091": {
+      "label": "满血复活",
+      "category": "情绪状态",
+      "image": "reactions/091.webp"
+    },
+    "092": {
+      "label": "撤退",
+      "category": "情绪状态",
+      "image": "reactions/092.webp"
+    },
+    "093": {
+      "label": "确认眼神",
+      "category": "情绪状态",
+      "image": "reactions/093.webp"
+    },
+    "094": {
+      "label": "恭喜",
+      "category": "祝福庆祝",
+      "image": "reactions/094.webp"
+    },
+    "095": {
+      "label": "发财啦",
+      "category": "祝福庆祝",
+      "image": "reactions/095.webp"
+    },
+    "096": {
+      "label": "接好运",
+      "category": "祝福庆祝",
+      "image": "reactions/096.webp"
+    },
+    "097": {
+      "label": "欧气满满",
+      "category": "祝福庆祝",
+      "image": "reactions/097.webp"
+    },
+    "098": {
+      "label": "好运加一",
+      "category": "祝福庆祝",
+      "image": "reactions/098.webp"
+    },
+    "099": {
+      "label": "生日快乐",
+      "category": "祝福庆祝",
+      "image": "reactions/099.webp"
+    },
+    "100": {
+      "label": "周末快乐",
+      "category": "祝福庆祝",
+      "image": "reactions/100.webp"
+    }
+  },
+  "featuredStickers": [
+    "002",
+    "003",
+    "011",
+    "029",
+    "031",
+    "036",
+    "038",
+    "039",
+    "045",
+    "046",
+    "053",
+    "064",
+    "070",
+    "071",
+    "074",
+    "091"
+  ],
+  "preloadStickers": [
+    "031",
+    "036",
+    "046"
+  ],
+  "failureStickers": [
+    "031",
+    "036",
+    "038",
+    "039",
+    "070",
+    "071"
+  ],
+  "blinkFrames": {
+    "SittingIdle": "frames/blink-sitting.webp",
+    "StandingIdle": "frames/blink-standing.webp"
+  },
+  "danceAction": {
+    "label": "跳舞",
+    "durationMs": 4320,
+    "image": "frames/dancing-idle.webp",
+    "still": "frames/dancing-static.webp"
+  }
+}

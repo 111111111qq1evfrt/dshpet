@@ -1,0 +1,125 @@
+{
+  "Version": 3,
+  "Meta": {
+    "Duration": 0.6,
+    "Fps": 30.0,
+    "Loop": false,
+    "AreBeziersRestricted": true,
+    "CurveCount": 8,
+    "TotalSegmentCount": 15,
+    "TotalPointCount": 23,
+    "UserDataCount": 0,
+    "TotalUserDataSize": 0
+  },
+  "Curves": [
+    {
+      "Target": "Parameter",
+      "Id": "ParamBodySquash",
+      "Segments": [
+        0,
+        0.3,
+        0,
+        0.15,
+        -0.8,
+        0,
+        0.4,
+        0.2,
+        0,
+        0.6,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegLKnee",
+      "Segments": [
+        0,
+        0.2,
+        0,
+        0.15,
+        0.8,
+        0,
+        0.6,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegRKnee",
+      "Segments": [
+        0,
+        0.2,
+        0,
+        0.15,
+        0.8,
+        0,
+        0.6,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmLUpper",
+      "Segments": [
+        0,
+        0.6,
+        0,
+        0.6,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmRUpper",
+      "Segments": [
+        0,
+        0.6,
+        0,
+        0.6,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamHairBack",
+      "Segments": [
+        0,
+        0.3,
+        0,
+        0.2,
+        -0.4,
+        0,
+        0.6,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamEyeLOpen",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.3,
+        0,
+        0,
+        0.6,
+        1
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamEyeROpen",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.3,
+        0,
+        0,
+        0.6,
+        1
+      ]
+    }
+  ]
+}

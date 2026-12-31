@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createReactionSelector } from '../src/live2d-reactions.js'
+import { createReactionSelector, postureGroups } from '../src/live2d-reactions.js'
 
 const motion = [{}]
 const expressions = (...names) => names.map(Name => ({ Name }))
@@ -42,4 +42,12 @@ test('named actions take precedence and multiple motions in one group can altern
   assert.deepEqual(react('tap').motion, { group: 'TouchHead', index: 1 })
   assert.deepEqual(react('working').motion, { group: 'Thinking', index: 0 })
   assert.deepEqual(react('failed').motion, { group: 'Failed', index: 0 })
+})
+
+test('posture controls require both transitions and both idle poses', () => {
+  const transitions = { StandUp: motion, SitDown: motion, StandingIdle: motion }
+  assert.deepEqual(postureGroups({ Motions: transitions }), [])
+  const references = { Motions: { ...transitions, SittingIdle: motion, Hammer: motion } }
+  assert.equal(postureGroups(references).length, 4)
+  assert.equal(createReactionSelector(references, () => 0)('tap').motion.group, 'Hammer')
 })

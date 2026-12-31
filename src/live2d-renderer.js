@@ -1,7 +1,7 @@
 import { Application, Assets, extensions } from 'pixi.js'
 import { Live2DModel, Live2DPlugin, MotionPriority } from 'untitled-pixi-live2d-engine/cubism'
 import { createDragonMotion } from './dragon-motion.js'
-import { createReactionSelector } from './live2d-reactions.js'
+import { createReactionSelector, postureGroups } from './live2d-reactions.js'
 
 extensions.add(Live2DPlugin)
 const textures = Assets.loader.parsers.find(parser => parser.name === 'loadTextures')
@@ -76,7 +76,12 @@ export async function mount(target, settings, signal) {
       })
     }
     const selectReaction = createReactionSelector(settings.FileReferences)
-    const expressions = model.internalModel.motionManager.expressionManager
+    const manager = model.internalModel.motionManager
+    const expressions = manager.expressionManager
+    const canChangePosture = postureGroups(settings.FileReferences).length > 0
+    if (canChangePosture) manager.groups.idle = 'SittingIdle'
+    let standing = false
+    let changingPosture = false
     let phase = 'idle'
     let phaseExpression
     let reactionMotion
@@ -92,14 +97,14 @@ export async function mount(target, settings, signal) {
 
     function playReaction({ motion, expression }) {
       if (reactionMotion) model.stopMotions()
-      reactionMotion = motion
-      if (motion) {
+      reactionMotion = standing ? undefined : motion
+      if (reactionMotion) {
         void model.motion(motion.group, motion.index, MotionPriority.FORCE, { loop: false }).catch(() => {})
       }
       setExpression(expression)
     }
 
-    return {
+    const view = {
       show(visible) {
         if (visible) {
           fit()
@@ -113,18 +118,45 @@ export async function mount(target, settings, signal) {
         if (!temporary && next === phase) return
         const reaction = selectReaction(next)
         if (temporary && !reaction.motion && !reaction.expression && !dragonMotion) return
+        if (!temporary) {
+          phase = next
+          phaseExpression = reaction.expression
+        }
+        if (changingPosture) return
         dragonMotion?.react(next, reaction.motion?.index)
         window.clearTimeout(reactionTimeout)
         playReaction(reaction)
         if (temporary) {
           reactionTimeout = window.setTimeout(() => setExpression(phaseExpression), next === 'tap' ? 3000 : 4000)
-        } else {
-          phase = next
-          phaseExpression = reaction.expression
         }
+      },
+      postureLabel() {
+        return canChangePosture && !changingPosture ? (standing ? '坐下' : '站起来') : undefined
+      },
+      async togglePosture() {
+        if (!view.postureLabel()) return false
+        changingPosture = true
+        window.clearTimeout(reactionTimeout)
+        reactionMotion = undefined
+        model.stopMotions()
+        const nextStanding = !standing
+        const started = await model.motion(nextStanding ? 'StandUp' : 'SitDown', 0, MotionPriority.FORCE, { loop: false })
+          .catch(() => false)
+        if (!started || disposal) {
+          changingPosture = false
+          return false
+        }
+        manager.once('motionFinish', () => {
+          standing = nextStanding
+          manager.groups.idle = standing ? 'StandingIdle' : 'SittingIdle'
+          changingPosture = false
+          setExpression(phaseExpression)
+        })
+        return true
       },
       close,
     }
+    return view
   } catch (error) {
     await close()
     throw error

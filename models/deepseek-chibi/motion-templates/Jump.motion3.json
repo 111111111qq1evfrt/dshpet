@@ -1,0 +1,140 @@
+{
+  "Version": 3,
+  "Meta": {
+    "Duration": 0.9,
+    "Fps": 30.0,
+    "Loop": false,
+    "AreBeziersRestricted": true,
+    "CurveCount": 8,
+    "TotalSegmentCount": 20,
+    "TotalPointCount": 28,
+    "UserDataCount": 0,
+    "TotalUserDataSize": 0
+  },
+  "Curves": [
+    {
+      "Target": "Parameter",
+      "Id": "ParamBodySquash",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.2,
+        -0.6,
+        0,
+        0.45,
+        0.4,
+        0,
+        0.9,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamBodyUpDown",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.2,
+        -0.1,
+        0,
+        0.5,
+        0.9,
+        0,
+        0.9,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmLUpper",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0.9,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmRUpper",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0.9,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegLKnee",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.2,
+        0.7,
+        0,
+        0.5,
+        0.4,
+        0,
+        0.9,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegRKnee",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.2,
+        0.7,
+        0,
+        0.5,
+        0.4,
+        0,
+        0.9,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamSkirtFlare",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.5,
+        0.9,
+        0,
+        0.9,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamMouthOpenY",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.5,
+        0.7,
+        0,
+        0.9,
+        0
+      ]
+    }
+  ]
+}

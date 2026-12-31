@@ -1,0 +1,25 @@
+{
+  "Type": "Live2D Expression",
+  "Parameters": [
+    {
+      "Id": "ParamEyeLOpen",
+      "Value": 0.2,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "Value": 0.2,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamAngleY",
+      "Value": -10,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamFxZzz",
+      "Value": 0.7,
+      "Blend": "Overwrite"
+    }
+  ]
+}

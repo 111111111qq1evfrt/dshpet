@@ -15,7 +15,6 @@ const manifestLimit = 1024 * 1024
 const headers = { 'cache-control': 'no-store' }
 const builtinRoot = fileURLToPath(new URL('../models/deepseek-chibi/', import.meta.url))
 const builtinName = 'DeepSeek 鲸鱼娘（内置 Q 版）'
-const builtinEntry = 'c_0120.model3.json'
 let builtinModel
 
 function reply(body, status = 200) {
@@ -56,8 +55,16 @@ export function registerModelRoutes(ctx, store) {
   async function readModel(id) {
     if (!isModelId(id)) return null
     if (id === builtinModelId) {
-      builtinModel ??= readFile(join(builtinRoot, builtinEntry), 'utf8')
-        .then(raw => ({ name: builtinName, ...inspectModel(builtinEntry, JSON.parse(raw)) }))
+      builtinModel ??= readFile(join(builtinRoot, 'manifest.json'), 'utf8').then(raw => {
+        const manifest = JSON.parse(raw)
+        const entries = [...Object.values(manifest.motions), ...Object.values(manifest.expressions)]
+        const stickers = Object.values(manifest.stickers).map(({ image }) => image)
+        const assets = [...new Set([
+          ...entries.flatMap(({ image, template }) => [image, template]), ...stickers, ...Object.values(manifest.blinkFrames),
+          manifest.danceAction.image, manifest.danceAction.still,
+        ])]
+        return { name: builtinName, manifest, assets }
+      })
       return builtinModel
     }
     try {

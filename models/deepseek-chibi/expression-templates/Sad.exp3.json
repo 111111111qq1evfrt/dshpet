@@ -1,0 +1,30 @@
+{
+  "Type": "Live2D Expression",
+  "Parameters": [
+    {
+      "Id": "ParamBrowLAngle",
+      "Value": 0.8,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamBrowRAngle",
+      "Value": -0.8,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamMouthForm",
+      "Value": -0.8,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamAngleY",
+      "Value": -8,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamTear",
+      "Value": 0.5,
+      "Blend": "Overwrite"
+    }
+  ]
+}

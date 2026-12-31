@@ -1,0 +1,162 @@
+{
+  "Version": 3,
+  "Meta": {
+    "Duration": 0.8,
+    "Fps": 30.0,
+    "Loop": true,
+    "AreBeziersRestricted": true,
+    "CurveCount": 10,
+    "TotalSegmentCount": 22,
+    "TotalPointCount": 32,
+    "UserDataCount": 0,
+    "TotalUserDataSize": 0
+  },
+  "Curves": [
+    {
+      "Target": "Parameter",
+      "Id": "ParamSitStand",
+      "Segments": [
+        0,
+        1,
+        0,
+        0.8,
+        1
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamAngleX",
+      "Segments": [
+        0,
+        -15,
+        0,
+        0.8,
+        -15
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegLHip",
+      "Segments": [
+        0,
+        0.6,
+        0,
+        0.4,
+        -0.6,
+        0,
+        0.8,
+        0.6
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegRHip",
+      "Segments": [
+        0,
+        -0.6,
+        0,
+        0.4,
+        0.6,
+        0,
+        0.8,
+        -0.6
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegLKnee",
+      "Segments": [
+        0,
+        0.1,
+        0,
+        0.2,
+        0.6,
+        0,
+        0.4,
+        0.1,
+        0,
+        0.8,
+        0.1
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegRKnee",
+      "Segments": [
+        0,
+        0.1,
+        0,
+        0.4,
+        0.1,
+        0,
+        0.6,
+        0.6,
+        0,
+        0.8,
+        0.1
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmLUpper",
+      "Segments": [
+        0,
+        -0.4,
+        0,
+        0.4,
+        0.4,
+        0,
+        0.8,
+        -0.4
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmRUpper",
+      "Segments": [
+        0,
+        0.4,
+        0,
+        0.4,
+        -0.4,
+        0,
+        0.8,
+        0.4
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamBodyUpDown",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.2,
+        0.15,
+        0,
+        0.4,
+        0,
+        0,
+        0.6,
+        0.15,
+        0,
+        0.8,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamTailSway",
+      "Segments": [
+        0,
+        0.3,
+        0,
+        0.4,
+        -0.3,
+        0,
+        0.8,
+        0.3
+      ]
+    }
+  ]
+}

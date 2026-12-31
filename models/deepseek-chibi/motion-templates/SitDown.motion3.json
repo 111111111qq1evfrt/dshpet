@@ -1,0 +1,117 @@
+{
+  "Version": 3,
+  "Meta": {
+    "Duration": 1.6,
+    "Fps": 30.0,
+    "Loop": false,
+    "AreBeziersRestricted": true,
+    "CurveCount": 7,
+    "TotalSegmentCount": 15,
+    "TotalPointCount": 22,
+    "UserDataCount": 0,
+    "TotalUserDataSize": 0
+  },
+  "Curves": [
+    {
+      "Target": "Parameter",
+      "Id": "ParamSitStand",
+      "Segments": [
+        0,
+        1,
+        0,
+        0.4,
+        0.9,
+        0,
+        1.2,
+        0.1,
+        0,
+        1.6,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamBodyAngleY",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.8,
+        -5,
+        0,
+        1.6,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegLKnee",
+      "Segments": [
+        0,
+        0,
+        0,
+        1.2,
+        0.7,
+        0,
+        1.6,
+        0.8
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegRKnee",
+      "Segments": [
+        0,
+        0,
+        0,
+        1.2,
+        0.7,
+        0,
+        1.6,
+        0.8
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamDesk",
+      "Segments": [
+        0,
+        0,
+        0,
+        1.2,
+        0,
+        0,
+        1.6,
+        1
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamChair",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.8,
+        1,
+        0,
+        1.6,
+        1
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamSkirtFlare",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.9,
+        0.4,
+        0,
+        1.6,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "Version": 3,
+  "Meta": {
+    "Duration": 1.8,
+    "Fps": 30.0,
+    "Loop": false,
+    "AreBeziersRestricted": true,
+    "CurveCount": 7,
+    "TotalSegmentCount": 18,
+    "TotalPointCount": 25,
+    "UserDataCount": 0,
+    "TotalUserDataSize": 0
+  },
+  "Curves": [
+    {
+      "Target": "Parameter",
+      "Id": "ParamHammer",
+      "Segments": [
+        0,
+        1,
+        0,
+        1.8,
+        1
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmRUpper",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.6,
+        1,
+        0,
+        0.85,
+        -0.2,
+        0,
+        1.2,
+        1,
+        0,
+        1.45,
+        -0.2,
+        0,
+        1.8,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamBodyAngleY",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.6,
+        4,
+        0,
+        0.85,
+        -8,
+        0,
+        1.2,
+        4,
+        0,
+        1.45,
+        -8,
+        0,
+        1.8,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamFxStar",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.85,
+        1,
+        0,
+        1.1,
+        0,
+        0,
+        1.45,
+        1,
+        0,
+        1.8,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamBrowLY",
+      "Segments": [
+        0,
+        -0.4,
+        0,
+        1.8,
+        -0.4
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamBrowRY",
+      "Segments": [
+        0,
+        -0.4,
+        0,
+        1.8,
+        -0.4
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamMouthForm",
+      "Segments": [
+        0,
+        0.6,
+        0,
+        1.8,
+        0.3
+      ]
+    }
+  ]
+}

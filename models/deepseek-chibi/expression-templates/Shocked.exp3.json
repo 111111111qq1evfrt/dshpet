@@ -1,0 +1,35 @@
+{
+  "Type": "Live2D Expression",
+  "Parameters": [
+    {
+      "Id": "ParamEyeLOpen",
+      "Value": 1,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "Value": 1,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamBrowLY",
+      "Value": 0.9,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamBrowRY",
+      "Value": 0.9,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamMouthA",
+      "Value": 0.9,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamFxExclaim",
+      "Value": 1,
+      "Blend": "Overwrite"
+    }
+  ]
+}

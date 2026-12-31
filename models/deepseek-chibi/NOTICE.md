@@ -8,6 +8,10 @@
 | [ZipZipPipe](https://www.pixiv.net/users/18604994) | DeepSeek 女仆鲸鱼娘设计 |
 | [氵六青](https://space.bilibili.com/11272072) | Live2D 模型、绑定、动作和表情 |
 
-上游为 A8Chann 整理的 Q 版模型。[模型来源](https://github.com/A8Chann/dsh-pet-live2d/tree/1fa4887986d6cfe6abb9ffdf708dcf143481711a/dsh-live2d-pet/pets/ds-whale-girl) · [原始署名和许可声明](https://github.com/A8Chann/dsh-pet-live2d/blob/1fa4887986d6cfe6abb9ffdf708dcf143481711a/NOTICE.md)
+本版使用用户提供的《DeepSeek鲸鱼娘_DSH桌宠_Live2D重绑素材包》。随包的动作与表情模板沿用该素材包，新增姿势图已按统一基线裁剪并转换为 WebP，表情图裁切后与母版站姿合成。改编素材采用同一 CC BY-NC-SA 4.0 许可。
 
-本插件改动了模型清单，使其仅引用视觉资源。模型、贴图、动作和表情文件沿用上游内容。
+[原角色项目署名和许可声明](https://github.com/A8Chann/dsh-pet-live2d/blob/1fa4887986d6cfe6abb9ffdf708dcf143481711a/NOTICE.md)
+
+`reactions/` 是用户提供的 ming 版大肥鱼动态 WebP。文件改为按编号命名，内容保持原样。原始 [署名与使用说明](./reactions/NOTICE.txt) 随包保留。
+
+`frames/dancing-idle.webp` 和 `frames/dancing-static.webp` 来自用户提供的鲸鱼娘跳舞 WebP。本版清理了残留底色，压缩尺寸并保留原循环节奏。

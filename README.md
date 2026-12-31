@@ -14,7 +14,7 @@ DSH 任务成功完成时，状态气泡会显示完成提示和该会话本轮�
 
 1. 从 [GitHub Releases](https://github.com/111111111qq1evfrt/dshpet/releases) 下载 `dshpet-*.tgz`。
 2. 在 DSH 的「插件」页选择本地安装，选中下载的 `.tgz`。也可以用下方命令安装。
-3. 重新打开 DSH。首次安装会选中 **DeepSeek 鲸鱼娘（内置 Q 版）**。如果显示的是「桌宠」文字按钮，右键进入「桌宠设置 → 模型管理」，点击「安装官方 Live2D 运行库」。安装运行库后角色会自动显示。
+3. 重新打开 DSH。首次安装会选中 **DeepSeek 鲸鱼娘（内置 Q 版）**。内置角色可以直接显示。导入的 Cubism 模型需要在「桌宠设置 → 模型管理」安装官方 Live2D 运行库。
 
 Windows 上已验证 DeepSeek Harness `0.3.0-rc.5`。桌宠和模型在本地运行。内置模型可免费用于非商业用途，采用 CC BY-NC-SA 4.0。[内置模型与署名](./models/deepseek-chibi/NOTICE.md)
 
@@ -43,9 +43,15 @@ GPT 龙娘 Q 版需要能打开 MOC3 v6 的 Cubism Core，已验证 Core `6.0.1`
 
 已在隔离 DSH Web 环境用 Q 版鲸鱼娘模型验证文件夹导入、角色动作和刷新恢复。模型及官方 Core 存放在本地，角色素材保留原许可与署名。[开发文档](./开发文档.md) · [模型来源和许可](https://github.com/A8Chann/dsh-pet-live2d/blob/1fa4887986d6cfe6abb9ffdf708dcf143481711a/NOTICE.md)
 
-在「桌宠设置 → 外观与互动」中更换角色。Q 版鲸鱼娘有 7 个互动动作、1 个待机动作和 44 个表情类条目，其中包含配饰与道具。正常比例的鲸鱼娘、Gemini 猫娘和 GPT 龙娘各有 1 个待机动作和 3 个表情（微笑、眨眼、惊讶）。状态缺少对应素材时，角色继续待机，由状态文字和气泡反馈。[正常比例模型来源及许可](https://github.com/guxixi278/sextet-live2d-cubism/tree/fdacbfb104e1acf5b2c84f97af0aa022a1163a61)
+在「桌宠设置 → 外观与互动」中更换角色。内置 Q 版鲸鱼娘有 41 个模板动作、1 个跳舞动作和 24 套表情，可在右键「动作与表情」预览。正常比例的鲸鱼娘、Gemini 猫娘和 GPT 龙娘各有 1 个待机动作和 3 个表情（微笑、眨眼、惊讶）。状态缺少对应素材时，角色继续待机，由状态文字和气泡反馈。[正常比例模型来源及许可](https://github.com/guxixi278/sextet-live2d-cubism/tree/fdacbfb104e1acf5b2c84f97af0aa022a1163a61)
 
 GPT 龙娘 Q 版沿用上游 Cubism 工作模型，本地另配待机、点击动作和状态表情。Gemini 猫娘 Q 版沿用上游分层网格和物理引擎。这两套角色通过本地文件夹导入，随插件打包的 Gemini 渲染代码附带原 MIT 许可。[GPT Q 版来源及授权说明](https://github.com/ycwycw2020/GPT_Dragon_girl_transformation/tree/257e4051a7bd5ecc87567af7d0fb078af02c97d4) · [Gemini Q 版来源及授权说明](https://github.com/passionsugar/gemini-live2d/tree/6160f4e2282275cfd3904762cd222633b5108adc)
+
+内置 Q 版鲸鱼娘使用新版姿势图和动作曲线驱动。空闲会自主坐站、散步或播放生活动作，点击、双击和拖拽有对应反应，会话状态会切换工作、等待、完成及失败动作。由于重绑素材还缺少 Cubism 导出模型，当前使用二维画面切换和整体变换。导入同时提供 `StandUp`、`SitDown`、`StandingIdle`、`SittingIdle` 四组动作的其他 Cubism 模型后，桌宠菜单会显示「站起来」或「坐下」。
+
+右键「动作与表情」可按分类播放本体动作、角色表情及 100 张动态 WebP。可手动随机播放 16 张精选表情包。DSH 任务失败时会从专用精选池触发插播，自动插播至少间隔 5 分钟。页面隐藏时停止播放。姿势随机切换间隔为 3–8 分钟，生活动作间隔为 45–150 秒。
+
+内置 Q 版鲸鱼娘会把跳舞和其他生活动作一起随机抽取。跳舞播一遍后回到普通待机，也可以在「动作与表情 → 生活动作」手动播放。页面隐藏时移除正在解码的动画。启用系统「减少动态效果」时，手动选择跳舞会显示静态画面。
 
 ## 连接桌宠 AI
 

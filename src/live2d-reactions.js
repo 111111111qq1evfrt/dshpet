@@ -11,16 +11,23 @@ const phases = {
   alerts: { motion: /alert|surprise|预警|惊讶/i, face: /alert|surprise|预警|惊讶|感叹号/i },
 }
 
+export function postureGroups(references) {
+  const groups = references.Motions ?? {}
+  const required = ['StandUp', 'SitDown', 'StandingIdle', 'SittingIdle']
+  return required.every(group => groups[group]?.length) ? required : []
+}
+
 export function createReactionSelector(references, random = Math.random) {
+  const posture = postureGroups(references)
   const motions = Object.entries(references.Motions ?? {}).flatMap(([group, entries]) =>
-    idleMotion.test(group) ? [] : entries.map((_, index) => ({ group, index })))
+    idleMotion.test(group) || posture.includes(group) ? [] : entries.map((_, index) => ({ group, index })))
   const expressions = [...new Set((references.Expressions ?? []).map(entry => entry.Name).filter(Boolean))]
   const namedTapMotions = motions.filter(({ group }) => tapMotion.test(group))
   const tapMotions = namedTapMotions.length ? namedTapMotions : motions.filter(({ group }) =>
     !Object.values(phases).some(({ motion }) => motion.test(group)))
   const tapExpressions = expressions.filter(name => tapExpression.test(name))
-  let lastTapMotion
-  let lastTapExpression
+  let lastInteractionMotion
+  let lastInteractionExpression
 
   function pick(items, previous) {
     const choices = items.length > 1 ? items.filter(item => item !== previous) : items
@@ -29,9 +36,9 @@ export function createReactionSelector(references, random = Math.random) {
 
   return phase => {
     if (phase === 'tap') {
-      lastTapMotion = pick(tapMotions, lastTapMotion)
-      lastTapExpression = pick(tapExpressions, lastTapExpression)
-      return { motion: lastTapMotion, expression: lastTapExpression }
+      lastInteractionMotion = pick(tapMotions, lastInteractionMotion)
+      lastInteractionExpression = pick(tapExpressions, lastInteractionExpression)
+      return { motion: lastInteractionMotion, expression: lastInteractionExpression }
     }
     if (!Object.hasOwn(phases, phase)) return {}
     const pattern = phases[phase]

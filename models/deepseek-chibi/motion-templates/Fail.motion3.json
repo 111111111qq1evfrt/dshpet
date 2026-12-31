@@ -1,0 +1,137 @@
+{
+  "Version": 3,
+  "Meta": {
+    "Duration": 2.0,
+    "Fps": 30.0,
+    "Loop": false,
+    "AreBeziersRestricted": true,
+    "CurveCount": 8,
+    "TotalSegmentCount": 19,
+    "TotalPointCount": 27,
+    "UserDataCount": 0,
+    "TotalUserDataSize": 0
+  },
+  "Curves": [
+    {
+      "Target": "Parameter",
+      "Id": "ParamAngleY",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.5,
+        -18,
+        0,
+        1.6,
+        -18,
+        0,
+        2.0,
+        -5
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamBodyAngleY",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.5,
+        -7,
+        0,
+        1.6,
+        -7,
+        0,
+        2.0,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamFxWarning",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.3,
+        1,
+        0,
+        1.6,
+        1,
+        0,
+        2.0,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamFxSweat",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        2.0,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamTailUpDown",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.5,
+        -0.9,
+        0,
+        2.0,
+        -0.3
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamFinL",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.5,
+        -0.8,
+        0,
+        2.0,
+        -0.2
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamFinR",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.5,
+        -0.8,
+        0,
+        2.0,
+        -0.2
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamMouthForm",
+      "Segments": [
+        0,
+        0.3,
+        0,
+        0.5,
+        -0.8,
+        0,
+        2.0,
+        -0.2
+      ]
+    }
+  ]
+}

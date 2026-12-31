@@ -1,0 +1,25 @@
+{
+  "Type": "Live2D Expression",
+  "Parameters": [
+    {
+      "Id": "ParamEyeDizzy",
+      "Value": 1,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamAngleZ",
+      "Value": 10,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamMouthO",
+      "Value": 0.4,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamFxStar",
+      "Value": 0.7,
+      "Blend": "Overwrite"
+    }
+  ]
+}

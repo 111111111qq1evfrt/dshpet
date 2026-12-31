@@ -1,6 +1,6 @@
 {
   "name": "dshpet",
-  "version": "0.1.0-dev.12",
+  "version": "0.1.0-dev.17",
   "description": "在 DeepSeek Harness 中运行的本地桌宠插件",
   "type": "module",
   "exports": {

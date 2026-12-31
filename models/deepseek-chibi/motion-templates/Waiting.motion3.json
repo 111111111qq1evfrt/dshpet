@@ -1,0 +1,97 @@
+{
+  "Version": 3,
+  "Meta": {
+    "Duration": 2.4,
+    "Fps": 30.0,
+    "Loop": true,
+    "AreBeziersRestricted": true,
+    "CurveCount": 6,
+    "TotalSegmentCount": 11,
+    "TotalPointCount": 17,
+    "UserDataCount": 0,
+    "TotalUserDataSize": 0
+  },
+  "Curves": [
+    {
+      "Target": "Parameter",
+      "Id": "ParamBodyAngleZ",
+      "Segments": [
+        0,
+        -3,
+        0,
+        1.2,
+        3,
+        0,
+        2.4,
+        -3
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmLFore",
+      "Segments": [
+        0,
+        0.6,
+        0,
+        2.4,
+        0.6
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmRFore",
+      "Segments": [
+        0,
+        0.6,
+        0,
+        2.4,
+        0.6
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamEyeBallX",
+      "Segments": [
+        0,
+        -0.7,
+        0,
+        1.2,
+        0.7,
+        0,
+        2.4,
+        -0.7
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamLegRHip",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.6,
+        0.3,
+        0,
+        1.2,
+        0,
+        0,
+        1.8,
+        0.3,
+        0,
+        2.4,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamFxQuestion",
+      "Segments": [
+        0,
+        1,
+        0,
+        2.4,
+        1
+      ]
+    }
+  ]
+}

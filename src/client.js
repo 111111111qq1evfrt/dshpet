@@ -3,6 +3,7 @@ import { chatMarkup, chatStyles, connectChat } from './client-chat.js'
 import { connectDashboard, dashboardMarkup, dashboardStyles } from './dashboard.js'
 import { locateBubble, locateMenu } from './menu-position.js'
 import { formatTokenAmount, parseTokenAmount, tokenInput } from './token-amount.js'
+import { connectWhaleActionMenu } from './whale-action-menu.js'
 
 const lines = {
   greet: ['你好，我在这里。', '回来啦，要继续刚才的任务吗？', '我在窗边看着呢。', '随时叫我，我就在这儿。', '今天也来写点好东西吧。', '我到位了，开工吧。'],
@@ -100,6 +101,38 @@ window.__ModuleLoader__.load({
             touch-action: none;
           }
           #pet-model canvas { display: block; pointer-events: none; }
+          .whale-sprite { position: absolute; inset: 0; pointer-events: none; transform-origin: 50% 92%; transition: opacity 160ms ease; }
+          .whale-sprite img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+          .whale-sprite .whale-dance { max-width: 256px; max-height: 256px; position: absolute; inset: auto 0 0; margin: auto; }
+          .whale-sprite[data-dancing] img:not(.whale-dance) { visibility: hidden; }
+          .whale-sprite .whale-blink { position: absolute; inset: 0; opacity: 0; animation: whale-blink 5.8s steps(1) infinite; }
+          @keyframes whale-blink {
+            0%, 83%, 100% { opacity: 0; }
+            81% { opacity: 1; }
+          }
+          .whale-sprite[data-covered] { opacity: 0; }
+          .whale-sticker {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: min(100%, 256px);
+            height: min(100%, 256px);
+            object-fit: contain;
+            pointer-events: none;
+            animation: whale-sticker-fade 2300ms linear both;
+          }
+          @keyframes whale-sticker-fade {
+            0%, 100% { opacity: 0; }
+            7%, 92% { opacity: 1; }
+          }
+          .whale-sprite[data-effect]:not([data-effect=""])::after {
+            content: attr(data-effect);
+            position: absolute;
+            inset: 22% 16% auto auto;
+            color: #80c7f2;
+            font-size: 18px;
+            text-shadow: 0 1px 2px #18265d70;
+          }
           output {
             position: fixed;
             z-index: 2;
@@ -148,6 +181,17 @@ window.__ModuleLoader__.load({
           }
           #menu button:is(:hover, :focus-visible) { background: var(--pet-accent); }
           #menu button:focus-visible { outline-offset: -2px; }
+          #menu-home { display: contents; }
+          #whale-action-menu { width: min(250px, calc(100vw - 28px)); }
+          #whale-action-menu header { display: flex; align-items: center; gap: 4px; padding: 2px; }
+          #whale-action-heading { margin: 0; font-size: 12px; }
+          #whale-action-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            max-height: min(315px, 55vh);
+            overflow-y: auto;
+          }
+          #whale-action-list[data-categories] > :first-child { grid-column: 1 / -1; }
           #menu hr {
             margin: 3px 4px;
             border: 0;
@@ -257,12 +301,23 @@ window.__ModuleLoader__.load({
         <span id="activity-label" aria-hidden="true" hidden></span>
         <output hidden aria-live="polite"></output>
         <div id="menu" role="menu" aria-label="桌宠菜单" hidden>
+          <div id="menu-home" role="group">
           <button id="open-monitor" type="button" role="menuitem" tabindex="-1">Token 监控</button>
           <button id="report-today" type="button" role="menuitem" tabindex="-1">报今日用量</button>
           <hr role="separator">
           <button id="open-settings" type="button" role="menuitem" tabindex="-1">桌宠设置</button>
           <button id="open-chat" type="button" role="menuitem" tabindex="-1">问问桌宠</button>
+          <button id="open-whale-actions" type="button" role="menuitem" tabindex="-1" hidden>动作与表情 ›</button>
+          <button id="toggle-posture" type="button" role="menuitem" tabindex="-1" hidden>站起来</button>
           <button id="toggle-pet" type="button" role="menuitem" tabindex="-1">隐藏桌宠</button>
+          </div>
+          <div id="whale-action-menu" role="group" aria-labelledby="whale-action-heading" hidden>
+            <header>
+              <button id="whale-action-back" type="button" role="menuitem" tabindex="-1">返回</button>
+              <h3 id="whale-action-heading">动作与表情</h3>
+            </header>
+            <div id="whale-action-list" role="group"></div>
+          </div>
         </div>
         <div id="notice" role="status" hidden></div>
         ${chatMarkup}
@@ -328,9 +383,10 @@ window.__ModuleLoader__.load({
       const bubble = root.querySelector('output')
       const composer = root.querySelector('#chat-form')
       const menu = root.querySelector('#menu')
-      const menuItems = [...menu.querySelectorAll('button')]
       const open = root.querySelector('#open-monitor')
       const toggle = root.querySelector('#toggle-pet')
+      const posture = root.querySelector('#toggle-posture')
+      const openWhaleActions = root.querySelector('#open-whale-actions')
       const monitor = root.querySelector('#monitor')
       const close = root.querySelector('#close-monitor')
       const refresh = root.querySelector('#refresh')
@@ -365,6 +421,20 @@ window.__ModuleLoader__.load({
       let greetCount = 0
       let reporting = false
       const models = connectModels(root, host, savePreferences, lifetime)
+      const whaleActions = connectWhaleActionMenu(root, {
+        getGallery: models.whaleGallery,
+        relayout: () => positionPopup(menu),
+        goHome() {
+          showMenu(true)
+          openWhaleActions.focus()
+        },
+        async play(item) {
+          showMenu(false)
+          focusPet()
+          if (await models.playWhaleAction(item) === false && !lifetime.signal.aborted) showNotice('表情包暂时无法播放。')
+        },
+      })
+      openWhaleActions.addEventListener('click', whaleActions.open)
       const dashboard = connectDashboard(root, () => openSettingsPanel(settings.elements.day))
       const chat = connectChat(root, lifetime, showBubble, focusPet)
 
@@ -607,10 +677,15 @@ window.__ModuleLoader__.load({
       }
 
       function showMenu(visible) {
+        whaleActions.reset()
         menu.hidden = !visible
         button.setAttribute('aria-expanded', String(visible))
         modelButton.setAttribute('aria-expanded', String(visible))
         if (visible) {
+          openWhaleActions.hidden = !models.whaleGallery()
+          const label = models.postureLabel()
+          posture.hidden = !label
+          if (label) posture.textContent = label
           chat.close(false)
           hideBubble()
           positionPopup(menu)
@@ -712,6 +787,7 @@ window.__ModuleLoader__.load({
       button.addEventListener('contextmenu', contextMenu)
       button.addEventListener('keydown', menuKey)
       modelButton.addEventListener('click', greet)
+      modelButton.addEventListener('dblclick', () => models.whaleInteraction('jump'))
       modelButton.addEventListener('contextmenu', contextMenu)
       modelButton.addEventListener('keydown', event => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -738,12 +814,16 @@ window.__ModuleLoader__.load({
           const dx = event.clientX - start.x
           const dy = event.clientY - start.y
           if (!start.moved && Math.hypot(dx, dy) < 6) return
-          if (!start.moved) showMenu(false)
+          if (!start.moved) {
+            showMenu(false)
+            if (target === modelButton) models.whaleInteraction('dragged')
+          }
           start.moved = true
           placePet({ right: start.right - dx, bottom: start.bottom - dy })
         })
         target.addEventListener('lostpointercapture', () => {
           if (start?.moved) {
+            if (target === modelButton) models.whaleInteraction('drop')
             suppressClick = true
             window.setTimeout(() => { suppressClick = false }, 0)
             void savePreferences({ petPosition: currentPosition() }).catch(() => showNotice('无法保存桌宠位置。'))
@@ -772,6 +852,11 @@ window.__ModuleLoader__.load({
       })
       root.querySelector('#open-settings').addEventListener('click', () => openSettingsPanel())
       root.querySelector('#report-today').addEventListener('click', reportToday)
+      posture.addEventListener('click', async () => {
+        showMenu(false)
+        focusPet()
+        if (!await models.togglePosture() && !lifetime.signal.aborted) showNotice('角色动作暂时无法播放。')
+      })
       open.addEventListener('click', () => {
         showMenu(false)
         closeSettingsPanel(false)
@@ -838,6 +923,7 @@ window.__ModuleLoader__.load({
         }
         if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
         event.preventDefault()
+        const menuItems = [...menu.querySelectorAll('button')].filter(item => !item.closest('[hidden]'))
         const index = menuItems.indexOf(root.activeElement)
         const delta = event.key === 'ArrowUp' ? -1 : 1
         const next = { Home: 0, End: menuItems.length - 1 }[event.key]

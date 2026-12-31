@@ -53,19 +53,21 @@ export const dashboardStyles = `
   .chart-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; color: var(--pet-muted); font-size: 12px; }
   #trend-caption { flex: 1 0 90px; margin: 0; }
   .chart-bar select { font-size: 12px; padding: 4px 6px; }
-  #trend-chart { display: grid; grid-template-columns: minmax(34px, auto) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
-  .trend-scale { display: flex; height: 112px; flex-direction: column; justify-content: space-between; align-items: end; }
+  #trend-chart { display: grid; grid-template-columns: minmax(32px, auto) minmax(0, 1fr); gap: 5px 10px; margin-top: 12px; }
+  .trend-scale { position: relative; }
   .trend-scale, .trend-ticks { color: var(--pet-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
-  .trend-plot { position: relative; height: 112px; margin-inline: 10px; }
-  .trend-grid { position: absolute; inset: 5px -5px; background: linear-gradient(var(--pet-border), var(--pet-border)) center / 100% 1px no-repeat; border-block: 1px solid var(--pet-border); pointer-events: none; }
-  .trend-series { position: absolute; inset: 5px 0; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
+  .trend-scale span { position: absolute; right: 0; transform: translateY(50%); white-space: nowrap; }
+  .trend-plot { position: relative; height: 132px; margin-inline: 5px; }
+  .trend-gridline { position: absolute; left: 0; right: 0; border-top: 1px solid var(--pet-border); opacity: .65; pointer-events: none; }
+  .trend-series { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
   .trend-slot { position: relative; min-width: 0; }
   .trend-segment { position: absolute; inset: 0 -50% 0 50%; width: 100%; background: var(--usage-accent); pointer-events: none; }
-  .trend-mark { position: absolute; left: 50%; bottom: var(--height); width: min(6px, 100%); height: 6px; border-radius: 50%; background: var(--usage-accent); transform: translate(-50%, 50%); }
+  .trend-mark { position: absolute; z-index: 1; left: 50%; bottom: var(--height); width: min(6px, 100%); height: 6px; border-radius: 50%; background: var(--usage-accent); transform: translate(-50%, 50%); }
   .trend-mark[data-partial], .rank-fill[data-partial] { background: var(--usage-partial); }
   [data-chart="bars"] .trend-mark { bottom: 0; width: min(20px, 80%); height: max(2px, var(--height)); transform: translateX(-50%); border-radius: 3px 3px 0 0; }
-  .trend-slot:hover, .trend-slot:focus-visible { background: var(--usage-wash); outline: 1px solid var(--usage-line); z-index: 1; }
-  .trend-ticks { position: relative; margin: 1px 10px 0; height: 15px; }
+  .trend-slot:hover::before { content: ''; position: absolute; left: 50%; height: 100%; border-left: 1px dashed var(--pet-muted); opacity: .55; pointer-events: none; }
+  .trend-slot:hover .trend-mark { box-shadow: 0 0 0 2px var(--usage-line); }
+  .trend-ticks { position: relative; margin: 4px 5px 0; height: 15px; }
   .trend-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
   .usage-chart-summary { margin: 10px 0 0; color: var(--pet-muted); font-size: 12px; }
   .analytics summary { font-size: 12px; color: var(--pet-muted); }
@@ -172,7 +174,7 @@ function dateKey(date) {
 function seriesFor(snapshot, mode, days) {
   const hourly = mode === 'hourly'
   const source = new Map((hourly ? snapshot.hourly : snapshot.daily).map(row => [row.label, row]))
-  if (hourly) return Array.from({ length: 24 }, (_, hour) => {
+  if (hourly) return Array.from({ length: new Date(snapshot.generatedAt).getHours() + 1 }, (_, hour) => {
     const label = `${String(hour).padStart(2, '0')}:00`
     return { label, short: label.slice(0, 2), row: source.get(label) }
   })
@@ -182,6 +184,15 @@ function seriesFor(snapshot, mode, days) {
     const label = dateKey(date)
     return { label, short: `${date.getMonth() + 1}/${date.getDate()}`, row: source.get(label) }
   })
+}
+
+export function trendTicks(peak) {
+  const rough = Math.max(1, peak / 3)
+  const magnitude = 10 ** Math.floor(Math.log10(rough))
+  const interval = [1, 2, 2.5, 5, 10].map(factor => Math.ceil(factor * magnitude))
+    .find(step => step >= rough)
+  const count = Math.max(2, Math.ceil(peak / interval))
+  return Array.from({ length: count + 1 }, (_, index) => index * interval)
 }
 
 export function connectDashboard(root, openBudgetSettings) {
@@ -267,19 +278,26 @@ export function connectDashboard(root, openBudgetSettings) {
         ? 'Token 总量 · 部分数据' : 'Token 总量'
     if (chart.hidden) return
 
-    const maximum = Math.ceil(Math.max(2, ...totals) / 2) * 2
+    const axis = trendTicks(Math.max(0, ...totals))
+    const maximum = axis.at(-1)
     const heights = totals.map(total => total === null ? null : total / maximum * 100)
     const scale = chartElement('div', 'trend-scale')
-    for (const tick of [maximum, Math.round(maximum / 2), 0]) {
-      scale.append(chartElement('span', '', formatTokenAmount(tick)))
-    }
     const plot = chartElement('div', 'trend-plot')
+    for (const tick of axis) {
+      const position = `${tick / maximum * 100}%`
+      const label = chartElement('span', '', formatTokenAmount(tick))
+      const gridline = chartElement('div', 'trend-gridline')
+      label.style.bottom = position
+      gridline.style.bottom = position
+      scale.append(label)
+      plot.append(gridline)
+    }
     const columns = chartElement('div', 'trend-series')
     const ticks = chartElement('div', 'trend-ticks')
     const mode = element('#trend-type').value
     columns.dataset.chart = mode
     columns.style.setProperty('--columns', String(series.length))
-    const tickCount = Math.min(4, series.length)
+    const tickCount = series.length <= 7 ? series.length : 5
     const tickIndices = new Set(Array.from({ length: tickCount }, (_, index) =>
       Math.round(index * (series.length - 1) / Math.max(1, tickCount - 1))))
 
@@ -309,7 +327,7 @@ export function connectDashboard(root, openBudgetSettings) {
         ticks.append(tick)
       }
     }
-    plot.append(chartElement('div', 'trend-grid'), columns)
+    plot.append(columns)
     chart.append(scale, plot, chartElement('div', ''), ticks)
   }
 

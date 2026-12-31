@@ -1,0 +1,160 @@
+{
+  "Version": 3,
+  "Meta": {
+    "Duration": 1.4,
+    "Fps": 30.0,
+    "Loop": false,
+    "AreBeziersRestricted": true,
+    "CurveCount": 9,
+    "TotalSegmentCount": 24,
+    "TotalPointCount": 33,
+    "UserDataCount": 0,
+    "TotalUserDataSize": 0
+  },
+  "Curves": [
+    {
+      "Target": "Parameter",
+      "Id": "ParamAngleY",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.3,
+        -10,
+        0,
+        0.9,
+        -8,
+        0,
+        1.4,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamBodySquash",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.3,
+        -0.4,
+        0,
+        0.9,
+        -0.3,
+        0,
+        1.4,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamEyeLSmile",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.3,
+        1,
+        0,
+        1.1,
+        1,
+        0,
+        1.4,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamEyeRSmile",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.3,
+        1,
+        0,
+        1.1,
+        1,
+        0,
+        1.4,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamCheek",
+      "Segments": [
+        0,
+        0.3,
+        0,
+        0.4,
+        1,
+        0,
+        1.4,
+        0.5
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamFxHeart",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.4,
+        1,
+        0,
+        1.4,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamTailSway",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.35,
+        0.7,
+        0,
+        0.7,
+        -0.7,
+        0,
+        1.05,
+        0.7,
+        0,
+        1.4,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamFinL",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.7,
+        0.6,
+        0,
+        1.4,
+        0
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamFinR",
+      "Segments": [
+        0,
+        0,
+        0,
+        0.7,
+        0.6,
+        0,
+        1.4,
+        0
+      ]
+    }
+  ]
+}

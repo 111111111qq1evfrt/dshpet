@@ -1,0 +1,131 @@
+{
+  "Version": 3,
+  "Meta": {
+    "Duration": 0.6,
+    "Fps": 30.0,
+    "Loop": true,
+    "AreBeziersRestricted": true,
+    "CurveCount": 8,
+    "TotalSegmentCount": 17,
+    "TotalPointCount": 25,
+    "UserDataCount": 0,
+    "TotalUserDataSize": 0
+  },
+  "Curves": [
+    {
+      "Target": "Parameter",
+      "Id": "ParamKeyboard",
+      "Segments": [
+        0,
+        1,
+        0,
+        0.6,
+        1
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamDesk",
+      "Segments": [
+        0,
+        1,
+        0,
+        0.6,
+        1
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmLFore",
+      "Segments": [
+        0,
+        0.5,
+        0,
+        0.15,
+        0.8,
+        0,
+        0.3,
+        0.5,
+        0,
+        0.45,
+        0.8,
+        0,
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmRFore",
+      "Segments": [
+        0,
+        0.8,
+        0,
+        0.15,
+        0.5,
+        0,
+        0.3,
+        0.8,
+        0,
+        0.45,
+        0.5,
+        0,
+        0.6,
+        0.8
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmLWrist",
+      "Segments": [
+        0,
+        -0.3,
+        0,
+        0.3,
+        0.3,
+        0,
+        0.6,
+        -0.3
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamArmRWrist",
+      "Segments": [
+        0,
+        0.3,
+        0,
+        0.3,
+        -0.3,
+        0,
+        0.6,
+        0.3
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamAngleY",
+      "Segments": [
+        0,
+        -8,
+        0,
+        0.6,
+        -8
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Id": "ParamBodyAngleZ",
+      "Segments": [
+        0,
+        -1.5,
+        0,
+        0.3,
+        1.5,
+        0,
+        0.6,
+        -1.5
+      ]
+    }
+  ]
+}

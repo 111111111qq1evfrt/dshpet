@@ -1,5 +1,6 @@
 import { mountLayered } from './layered-renderer.js'
 import { inspectModel, isModelEntry, modelPackLimit, modelPath, substituteAssets } from './model-manifest.js'
+import { mountWhaleSprite } from './whale-sprite.js'
 
 const modelRoute = 'api/dshpet.models'
 const runtimeRoute = 'api/dshpet.live2d'
@@ -131,38 +132,45 @@ export function connectModels(root, host, savePreferences, lifetime) {
     return modelWork
   }
 
+  async function mountImported(data, assetURL, target, signal, pendingURLs) {
+    const urls = new Map()
+    const mount = data.manifest.format === 'layered' ? mountLayered : (await loadRenderer()).mount
+    signal.throwIfAborted()
+    for (const path of data.assets) {
+      const response = await fetch(assetURL(path), { signal })
+      if (!response.ok) throw new Error(`无法加载模型资源 ${path}。`)
+      const blob = await response.blob()
+      if (blob.type.startsWith('image/')) {
+        urls.set(path, await imageURL(blob))
+      } else {
+        const url = URL.createObjectURL(blob)
+        pendingURLs.push(url)
+        urls.set(path, url)
+      }
+    }
+    signal.throwIfAborted()
+    const manifest = substituteAssets(data.manifest, urls)
+    return mount(target, { ...manifest, url: window.location.href }, signal)
+  }
+
   async function renderModel(id, controller) {
     const { signal } = controller
-    const urls = new Map()
     const pendingURLs = []
     try {
       await clearModel()
       if (!id || signal.aborted) return
       status.textContent = '正在加载角色…'
       const data = await fetchJSON(`${modelRoute}?id=${encodeURIComponent(id)}`, { signal })
-      const mount = data.manifest.format === 'layered' ? mountLayered : (await loadRenderer()).mount
-      signal.throwIfAborted()
-      for (const path of data.assets) {
-        const query = new URLSearchParams({ id, asset: path })
-        const response = await fetch(`${modelRoute}?${query}`, { signal })
-        if (!response.ok) throw new Error(`无法加载模型资源 ${path}。`)
-        const blob = await response.blob()
-        if (blob.type.startsWith('image/')) {
-          urls.set(path, await imageURL(blob))
-        } else {
-          const url = URL.createObjectURL(blob)
-          pendingURLs.push(url)
-          urls.set(path, url)
-        }
-      }
-      signal.throwIfAborted()
-      const manifest = substituteAssets(data.manifest, urls)
-      const rendered = await mount(target, { ...manifest, url: window.location.href }, signal)
+      const assetURL = asset => `${modelRoute}?${new URLSearchParams({ id, asset })}`
+      const rendered = data.manifest.format === 'whale-sprites'
+        ? await mountWhaleSprite(target, data.manifest, assetURL, signal)
+        : await mountImported(data, assetURL, target, signal, pendingURLs)
       if (signal.aborted) {
         await rendered.close()
         return
       }
       view = rendered
+      target.setAttribute('aria-label', rendered.gallery ? 'DeepSeek Q 版鲸鱼娘' : 'Live2D 角色')
       objectURLs = pendingURLs.splice(0)
       target.hidden = hidden
       host.setAttribute('data-live2d', '')
@@ -248,11 +256,28 @@ export function connectModels(root, host, savePreferences, lifetime) {
     }
   })
 
+
   void refreshCatalog().catch(error => {
     if (!lifetime.signal.aborted) status.textContent = error.message || '无法读取角色资源。'
   })
 
   return {
+    whaleGallery() {
+      return hidden ? undefined : view?.gallery
+    },
+    playWhaleAction({ type, id }) {
+      if (!hidden && view?.gallery) return view.preview(
+        type === 'motion' ? id : undefined,
+        type === 'face' ? id : undefined,
+        type === 'sticker' ? id : undefined,
+      )
+    },
+    postureLabel() {
+      return hidden ? undefined : view?.postureLabel?.()
+    },
+    togglePosture() {
+      return view?.togglePosture?.()
+    },
     refresh() {
       void refreshCatalog().catch(error => {
         if (!lifetime.signal.aborted) status.textContent = error.message || '无法读取角色资源。'
@@ -269,8 +294,11 @@ export function connectModels(root, host, savePreferences, lifetime) {
       void showModel(id)
     },
     react(next) {
-      if (next !== 'tap' && next !== 'alerts') phase = next
+      if (['idle', 'working', 'tool', 'waiting', 'completed', 'failed'].includes(next)) phase = next
       view?.react(next)
+    },
+    whaleInteraction(action) {
+      if (view?.gallery) view.react(action)
     },
     close() {
       modelRequest?.abort()

@@ -6,6 +6,7 @@ import test from 'node:test'
 import { builtinModelId, inspectModel, substituteAssets } from '../src/model-manifest.js'
 import { registerModelRoutes } from '../src/models.js'
 import { validatePreferences } from '../src/preferences.js'
+import { whaleActionGroups } from '../src/whale-action-menu.js'
 
 const model = {
   Version: 3,
@@ -77,11 +78,35 @@ test('a fresh profile selects and serves the bundled visual model', async t => {
 
   const id = `?id=${builtinModelId}`
   const { assets, manifest } = await (await get(id)).json()
-  assert.equal(manifest.FileReferences.Expressions.length, 44)
-  assert.equal(Object.values(manifest.FileReferences.Motions).flat().length, 8)
+  assert.equal(manifest.format, 'whale-sprites')
+  assert.equal(Object.keys(manifest.expressions).length, 24)
+  assert.equal(Object.keys(manifest.motions).length, 41)
+  assert.equal(Object.keys(manifest.stickers).length, 100)
+  assert.equal(manifest.preloadStickers.length, 3)
+  assert.equal(manifest.featuredStickers.length, 16)
+  assert.ok([...manifest.preloadStickers, ...manifest.failureStickers]
+    .every(id => manifest.featuredStickers.includes(id)))
+  assert.ok(manifest.lifeActions.includes('Dance'))
+  const groups = whaleActionGroups({ ...manifest, motions: { ...manifest.motions, Dance: manifest.danceAction } })
+  assert.equal(groups.length, 12)
+  assert.equal(groups.flatMap(group => group.items).length, 166)
   assert.ok(assets.every(file => !/\.(?:wav|mp3|ogg|m4a)$/i.test(file)))
-  const moc = await get(`${id}&asset=${encodeURIComponent(manifest.FileReferences.Moc)}`)
-  assert.equal(moc.status, 200)
-  assert.equal(Buffer.from(await moc.arrayBuffer()).subarray(0, 4).toString(), 'MOC3')
+  assert.equal((await get(`${id}&asset=model%2Fc_0120.moc3`)).status, 404)
   assert.equal((await get(`${id}&asset=NOTICE.md`)).status, 404)
+  for (const pose of assets) {
+    const response = await get(`${id}&asset=${encodeURIComponent(pose)}`)
+    assert.equal(response.status, 200)
+    if (pose.endsWith('.webp')) {
+      assert.equal(response.headers.get('content-type'), 'image/webp')
+      const bytes = Buffer.from(await response.arrayBuffer())
+      assert.equal(bytes.subarray(8, 12).toString(), 'WEBP')
+      if (pose.startsWith('reactions/') || pose === manifest.danceAction.image) {
+        assert.equal(bytes.subarray(30, 34).toString(), 'ANIM')
+        if (pose === manifest.danceAction.image) assert.equal(bytes.readUInt16LE(42), 1)
+      }
+    } else {
+      const template = await response.json()
+      assert.ok(Array.isArray(template.Curves ?? template.Parameters))
+    }
+  }
 })

@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { budgetPosition, usageCSV } from '../src/dashboard.js'
+import { budgetPosition, trendTicks, usageCSV } from '../src/dashboard.js'
+
+test('trend axes use round Token ticks and preserve an axis for all-zero data', () => {
+  assert.deepEqual(trendTicks(283800000), [0, 100000000, 200000000, 300000000])
+  assert.deepEqual(trendTicks(0), [0, 1, 2])
+  assert.deepEqual(trendTicks(7), [0, 3, 6, 9])
+})
 
 test('a partial total gives an upper bound on remaining budget', () => {
   const today = { calls: 2, amounts: { totalTokens: 40 }, reported: { totalTokens: 1 } }
