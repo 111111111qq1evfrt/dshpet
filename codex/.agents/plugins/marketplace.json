@@ -1,0 +1,20 @@
+{
+  "name": "dshpet-local",
+  "interface": {
+    "displayName": "桌宠本地插件"
+  },
+  "plugins": [
+    {
+      "name": "dshpet-codex",
+      "source": {
+        "source": "local",
+        "path": "./plugins/dshpet-codex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

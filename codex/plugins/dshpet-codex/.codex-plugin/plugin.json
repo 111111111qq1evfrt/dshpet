@@ -1,0 +1,15 @@
+{
+  "name": "dshpet-codex",
+  "version": "0.1.0",
+  "description": "从 Codex 桌宠的快捷聊天查看本机 Token 用量和日、周、月预算。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "桌宠 Token 用量",
+    "shortDescription": "看今日用量和预算余额",
+    "longDescription": "汇总本机 Codex 会话用量、最近完成轮次、历史趋势和本地预算。",
+    "developerName": "DSH 桌宠",
+    "category": "Developer Tools",
+    "capabilities": ["Read", "Interactive"],
+    "defaultPrompt": ["$dshpet-usage 查今天的 Token 用量和日预算"]
+  }
+}
