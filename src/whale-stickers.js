@@ -1,13 +1,10 @@
-const automaticCooldown = 5 * 60 * 1000
-
 export function connectWhaleStickers(target, manifest, assetURL, canPlay, onPlayback) {
-  const { stickers, featuredStickers, preloadStickers, failureStickers } = manifest
+  const { stickers, featuredStickers, preloadStickers } = manifest
   const warmed = new Map()
   const preloads = new AbortController()
   let didPreload = false
   let current
   let previous
-  let lastAutomatic = -Infinity
 
   function load(id, signal) {
     return fetch(assetURL(stickers[id].image), { signal }).then(response => {
@@ -28,9 +25,8 @@ export function connectWhaleStickers(target, manifest, assetURL, canPlay, onPlay
     if (playback.covering) onPlayback(false)
   }
 
-  async function play(id, automatic = false) {
+  async function play(id) {
     if (!canPlay() || !Object.hasOwn(stickers, id)) return false
-    if (automatic && (current || Date.now() - lastAutomatic < automaticCooldown)) return false
     stop()
     const playback = { controller: new AbortController() }
     current = playback
@@ -47,7 +43,6 @@ export function connectWhaleStickers(target, manifest, assetURL, canPlay, onPlay
       image.src = playback.url
       await image.decode()
       if (current !== playback || !canPlay()) return false
-      if (automatic) lastAutomatic = Date.now()
       previous = id
       playback.shown = true
       playback.covering = true
@@ -85,9 +80,6 @@ export function connectWhaleStickers(target, manifest, assetURL, canPlay, onPlay
     },
     play(id) {
       return play(id === 'random' ? pick(featuredStickers) : id)
-    },
-    failed() {
-      return play(pick(failureStickers), true)
     },
     stop,
     close() {

@@ -111,7 +111,8 @@
       "image": "frames/reading-search.webp",
       "expression": "Confused",
       "duration": 3.0,
-      "loop": true
+      "loop": true,
+      "cue": "…"
     },
     "Typing": {
       "label": "打字",
@@ -328,6 +329,106 @@
       "expression": "Love",
       "duration": 3.0,
       "loop": true
+    },
+    "DeskLook": {
+      "label": "坐着四处看",
+      "template": "motion-templates/SittingIdle.motion3.json",
+      "image": "frames/desk-confused.webp",
+      "expression": "Confused",
+      "duration": 4.0,
+      "loop": true,
+      "movement": "look",
+      "cue": ""
+    },
+    "DeskFocus": {
+      "label": "伏案静坐",
+      "template": "motion-templates/SittingIdle.motion3.json",
+      "image": "frames/desk-serious.webp",
+      "expression": "Serious",
+      "duration": 4.0,
+      "loop": true,
+      "movement": "breathe",
+      "cue": ""
+    },
+    "DeskDoze": {
+      "label": "坐着打盹",
+      "template": "motion-templates/SittingIdle.motion3.json",
+      "image": "frames/desk-sleepy.webp",
+      "expression": "Sleepy",
+      "duration": 4.0,
+      "loop": true,
+      "movement": "breathe",
+      "cue": ""
+    },
+    "StandLook": {
+      "label": "站着四处看",
+      "template": "motion-templates/StandingIdle.motion3.json",
+      "image": "faces/confused.webp",
+      "expression": "Confused",
+      "duration": 4.0,
+      "loop": true,
+      "movement": "look",
+      "cue": ""
+    },
+    "StandSway": {
+      "label": "站姿轻摇",
+      "template": "motion-templates/StandingIdle.motion3.json",
+      "image": "faces/happy.webp",
+      "expression": "Happy",
+      "duration": 4.0,
+      "loop": true,
+      "movement": "sway",
+      "cue": ""
+    },
+    "StandStretch": {
+      "label": "站着舒展",
+      "template": "motion-templates/StandingIdle.motion3.json",
+      "image": "frames/jump.webp",
+      "expression": "Happy",
+      "duration": 4.0,
+      "loop": true,
+      "movement": "breathe",
+      "cue": ""
+    },
+    "ThinkQuestion": {
+      "label": "思考 · 疑惑",
+      "template": "motion-templates/SittingIdle.motion3.json",
+      "image": "frames/desk-confused.webp",
+      "expression": "Confused",
+      "duration": 4.0,
+      "loop": true,
+      "movement": "look",
+      "cue": "?"
+    },
+    "ThinkPause": {
+      "label": "思考 · 发呆片刻",
+      "template": "motion-templates/SittingIdle.motion3.json",
+      "image": "frames/desk-blank.webp",
+      "expression": "Blank",
+      "duration": 4.0,
+      "loop": true,
+      "movement": "breathe",
+      "cue": "…"
+    },
+    "ThinkStuck": {
+      "label": "思考 · CPU 烧了",
+      "template": "motion-templates/SittingIdle.motion3.json",
+      "image": "frames/desk-sweat.webp",
+      "expression": "Sweat",
+      "duration": 4.0,
+      "loop": true,
+      "movement": "sway",
+      "cue": "!"
+    },
+    "WaitLook": {
+      "label": "等待 · 抬头确认",
+      "template": "motion-templates/SittingIdle.motion3.json",
+      "image": "frames/desk-shy.webp",
+      "expression": "Shy",
+      "duration": 4.0,
+      "loop": true,
+      "movement": "look",
+      "cue": "?"
     }
   },
   "expressions": {
@@ -1009,5 +1110,197 @@
     "durationMs": 4320,
     "image": "frames/dancing-idle.webp",
     "still": "frames/dancing-static.webp"
+  },
+  "idlePools": {
+    "seated": [
+      "SittingIdle",
+      "DeskLook",
+      "DeskFocus",
+      "DeskDoze"
+    ],
+    "standing": [
+      "StandingIdle",
+      "StandLook",
+      "StandSway",
+      "StandStretch"
+    ]
+  },
+  "workPools": {
+    "working": [
+      "Thinking",
+      "ThinkQuestion",
+      "ThinkPause",
+      "ThinkStuck"
+    ],
+    "tool": [
+      "ToolWorking",
+      "Typing",
+      "Reading"
+    ],
+    "waiting": [
+      "Waiting",
+      "WaitLook"
+    ]
+  },
+  "clips": {
+    "StandingIdle": {
+      "image": "animation/standing-idle.webp",
+      "still": "animation/posters/standing-idle.webp",
+      "durationMs": 4980,
+      "loop": true,
+      "bubbles": [
+        "主人，我在这里哦",
+        "今天也要加油呢",
+        "尾巴摇摇~"
+      ]
+    },
+    "SitDown": {
+      "image": "animation/sit-down.webp",
+      "still": "animation/posters/sit-down.webp",
+      "durationMs": 4980,
+      "loop": false,
+      "bubbles": [
+        "主人，我坐好啦",
+        "坐下来陪主人",
+        "乖乖坐好~"
+      ]
+    },
+    "SittingIdle": {
+      "image": "animation/sitting-idle.webp",
+      "still": "animation/posters/sitting-idle.webp",
+      "durationMs": 4980,
+      "loop": true,
+      "bubbles": [
+        "坐着等主人",
+        "晃晃小腿~",
+        "主人忙完叫我哦"
+      ]
+    },
+    "StandUp": {
+      "image": "animation/stand-up.webp",
+      "still": "animation/posters/stand-up.webp",
+      "durationMs": 4980,
+      "loop": false,
+      "bubbles": [
+        "我站起来啦",
+        "主人有什么吩咐？",
+        "整理好裙摆了"
+      ]
+    },
+    "Typing": {
+      "image": "animation/typing.webp",
+      "still": "animation/posters/typing.webp",
+      "durationMs": 4980,
+      "loop": true,
+      "bubbles": [
+        "正在努力工作中…",
+        "哒哒哒，马上就好",
+        "主人稍等我一下"
+      ]
+    },
+    "Thinking": {
+      "image": "animation/thinking.webp",
+      "still": "animation/posters/thinking.webp",
+      "durationMs": 4980,
+      "loop": true,
+      "bubbles": [
+        "让我想一想…",
+        "唔，这个问题嘛",
+        "呆毛转圈中…"
+      ]
+    },
+    "Success": {
+      "image": "animation/success.webp",
+      "still": "animation/posters/success.webp",
+      "durationMs": 4980,
+      "loop": false,
+      "bubbles": [
+        "完成啦！",
+        "主人快看，成功了！",
+        "嘿嘿，厉害吧"
+      ]
+    },
+    "Fail": {
+      "image": "animation/fail.webp",
+      "still": "animation/posters/fail.webp",
+      "durationMs": 4980,
+      "loop": false,
+      "bubbles": [
+        "呜，失败了…",
+        "对不起主人，再试一次",
+        "我会振作的！"
+      ]
+    },
+    "Wave": {
+      "image": "animation/wave.webp",
+      "still": "animation/posters/wave.webp",
+      "durationMs": 4980,
+      "loop": false,
+      "bubbles": [
+        "主人好呀！",
+        "这里这里~",
+        "看见我了吗？"
+      ]
+    },
+    "Shy": {
+      "image": "animation/shy.webp",
+      "still": "animation/posters/shy.webp",
+      "durationMs": 4980,
+      "loop": false,
+      "bubbles": [
+        "不要一直盯着看啦…",
+        "脸好烫",
+        "主人真是的"
+      ]
+    },
+    "Dance": {
+      "image": "animation/dance.webp",
+      "still": "animation/posters/dance.webp",
+      "durationMs": 4980,
+      "loop": false,
+      "bubbles": [
+        "给主人跳个舞~",
+        "转圈圈！",
+        "好看吗？"
+      ]
+    },
+    "EatRice": {
+      "image": "animation/eat-rice.webp",
+      "still": "animation/posters/eat-rice.webp",
+      "durationMs": 4980,
+      "loop": false,
+      "bubbles": [
+        "白饭最好吃了",
+        "补充能量中",
+        "吃饱才有力气干活"
+      ]
+    },
+    "Sleep": {
+      "image": "animation/sleep.webp",
+      "still": "animation/posters/sleep.webp",
+      "durationMs": 4980,
+      "loop": false,
+      "bubbles": [
+        "有点困了…",
+        "主人晚安",
+        "睡一小会儿就好"
+      ]
+    },
+    "SleepBreathing": {
+      "image": "animation/sleep-breathing.webp",
+      "still": "animation/posters/sleep-breathing.webp",
+      "durationMs": 2158,
+      "loop": true,
+      "bubbles": []
+    },
+    "WakeUp": {
+      "image": "animation/wake-up.webp",
+      "still": "animation/posters/wake-up.webp",
+      "durationMs": 1826,
+      "loop": false,
+      "bubbles": [
+        "我醒啦，马上就来。"
+      ]
+    }
   }
 }

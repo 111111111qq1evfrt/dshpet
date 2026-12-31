@@ -101,14 +101,15 @@ window.__ModuleLoader__.load({
             touch-action: none;
           }
           #pet-model canvas { display: block; pointer-events: none; }
-          .whale-sprite { position: absolute; inset: 0; pointer-events: none; transform-origin: 50% 92%; transition: opacity 160ms ease; }
-          .whale-sprite img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
-          .whale-sprite .whale-dance { max-width: 256px; max-height: 256px; position: absolute; inset: auto 0 0; margin: auto; }
-          .whale-sprite[data-dancing] img:not(.whale-dance) { visibility: hidden; }
-          .whale-sprite .whale-blink { position: absolute; inset: 0; opacity: 0; animation: whale-blink 5.8s steps(1) infinite; }
-          @keyframes whale-blink {
-            0%, 83%, 100% { opacity: 0; }
-            81% { opacity: 1; }
+          .whale-sprite { position: absolute; inset: 0; pointer-events: none; transition: opacity 160ms ease; }
+          .whale-sprite img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center bottom;
+            transform-origin: 50% 92%;
           }
           .whale-sprite[data-covered] { opacity: 0; }
           .whale-sticker {
@@ -132,6 +133,22 @@ window.__ModuleLoader__.load({
             color: #80c7f2;
             font-size: 18px;
             text-shadow: 0 1px 2px #18265d70;
+          }
+          .whale-sprite[data-cue]:not([data-cue=""])::before {
+            content: attr(data-cue);
+            position: absolute;
+            z-index: 1;
+            top: 10%;
+            right: 11%;
+            min-width: 1.35em;
+            padding: 1px 4px;
+            border: 1px solid var(--pet-border);
+            border-radius: 8px 8px 8px 3px;
+            background: var(--pet-panel);
+            color: var(--pet-muted);
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.2;
           }
           output {
             position: fixed;
@@ -307,14 +324,15 @@ window.__ModuleLoader__.load({
           <hr role="separator">
           <button id="open-settings" type="button" role="menuitem" tabindex="-1">桌宠设置</button>
           <button id="open-chat" type="button" role="menuitem" tabindex="-1">问问桌宠</button>
-          <button id="open-whale-actions" type="button" role="menuitem" tabindex="-1" hidden>动作与表情 ›</button>
+          <button id="open-whale-actions" type="button" role="menuitem" tabindex="-1" hidden>角色动作 ›</button>
+          <button id="open-whale-stickers" type="button" role="menuitem" tabindex="-1" hidden>表情包 ›</button>
           <button id="toggle-posture" type="button" role="menuitem" tabindex="-1" hidden>站起来</button>
           <button id="toggle-pet" type="button" role="menuitem" tabindex="-1">隐藏桌宠</button>
           </div>
           <div id="whale-action-menu" role="group" aria-labelledby="whale-action-heading" hidden>
             <header>
               <button id="whale-action-back" type="button" role="menuitem" tabindex="-1">返回</button>
-              <h3 id="whale-action-heading">动作与表情</h3>
+              <h3 id="whale-action-heading"></h3>
             </header>
             <div id="whale-action-list" role="group"></div>
           </div>
@@ -347,7 +365,7 @@ window.__ModuleLoader__.load({
                 <label>当前角色 <select id="model-select"><option value="">文字入口</option></select></label>
                 <p id="model-status" class="muted" role="status"></p>
                 <label>角色大小 <div class="control-row"><input id="pet-size" type="range" min="70" max="160" step="5" value="100"><span id="pet-size-value">100%</span></div></label>
-                <label class="checkbox"><input id="activity-bubbles" type="checkbox" checked>显示工作状态气泡</label>
+                <label class="checkbox"><input id="activity-bubbles" type="checkbox" checked>显示自动动作与工作状态气泡</label>
                 <label>点击问候语 <input name="greeting" maxlength="150"></label>
                 <button id="reset-pet" type="button">恢复桌宠位置</button>
               </section>
@@ -387,6 +405,7 @@ window.__ModuleLoader__.load({
       const toggle = root.querySelector('#toggle-pet')
       const posture = root.querySelector('#toggle-posture')
       const openWhaleActions = root.querySelector('#open-whale-actions')
+      const openWhaleStickers = root.querySelector('#open-whale-stickers')
       const monitor = root.querySelector('#monitor')
       const close = root.querySelector('#close-monitor')
       const refresh = root.querySelector('#refresh')
@@ -404,6 +423,7 @@ window.__ModuleLoader__.load({
       const size = root.querySelector('#pet-size')
       const activityBubbles = root.querySelector('#activity-bubbles')
       let bubbleTimeout
+      let importantBubble = false
       let noticeTimeout
       let phaseTimeout
       let reconnect
@@ -420,21 +440,25 @@ window.__ModuleLoader__.load({
       let latestUsage
       let greetCount = 0
       let reporting = false
-      const models = connectModels(root, host, savePreferences, lifetime)
+      const models = connectModels(root, host, savePreferences, lifetime, showWhaleMotionBubble)
       const whaleActions = connectWhaleActionMenu(root, {
         getGallery: models.whaleGallery,
         relayout: () => positionPopup(menu),
-        goHome() {
-          showMenu(true)
-          openWhaleActions.focus()
-        },
+        goHome: () => showMenu(true),
         async play(item) {
           showMenu(false)
           focusPet()
-          if (await models.playWhaleAction(item) === false && !lifetime.signal.aborted) showNotice('表情包暂时无法播放。')
+          try {
+            if (await models.playWhaleAction(item) === false) {
+              if (!lifetime.signal.aborted) showNotice('暂时无法播放。')
+            }
+          } catch {
+            if (!lifetime.signal.aborted) showNotice('暂时无法播放。')
+          }
         },
       })
-      openWhaleActions.addEventListener('click', whaleActions.open)
+      openWhaleActions.addEventListener('click', () => whaleActions.openActions(openWhaleActions))
+      openWhaleStickers.addEventListener('click', () => whaleActions.openStickers(openWhaleStickers))
       const dashboard = connectDashboard(root, () => openSettingsPanel(settings.elements.day))
       const chat = connectChat(root, lifetime, showBubble, focusPet)
 
@@ -535,21 +559,31 @@ window.__ModuleLoader__.load({
 
       function hideBubble() {
         window.clearTimeout(bubbleTimeout)
+        importantBubble = false
         bubble.hidden = true
         bubble.removeAttribute('data-assistant')
         bubble.removeAttribute('tabindex')
       }
 
-      function showBubble(text, duration) {
+      function showBubble(text, duration, important = false) {
         const assistant = duration === undefined
         if (!assistant && bubble.hasAttribute('data-assistant')) return
         window.clearTimeout(bubbleTimeout)
+        importantBubble = important
         bubble.toggleAttribute('data-assistant', assistant)
         if (assistant) bubble.tabIndex = 0
         bubble.textContent = text
         bubble.hidden = false
         positionPopup(bubble, locateBubble)
         if (!assistant) bubbleTimeout = window.setTimeout(hideBubble, duration)
+      }
+
+      function showWhaleMotionBubble({ action, text, duration, important, interactive }) {
+        if (lifetime.signal.aborted || preferences.hidden || !menu.hidden) return
+        if (!interactive && (preferences.activityBubbles === false || (!important && importantBubble))) return
+        const resting = action === 'SittingIdle' || action === 'StandingIdle'
+        if (!interactive && resting && !bubble.hidden) return
+        showBubble(text, duration, important)
       }
 
       function variant(kind) {
@@ -575,14 +609,14 @@ window.__ModuleLoader__.load({
         reporting = true
         showMenu(false)
         hideBubble()
-        showBubble('我看看今天的用量。', 2500)
+        showBubble('我看看今天的用量。', 2500, true)
         try {
           const response = await fetch('api/dshpet.usage?days=1', { signal: lifetime.signal, cache: 'no-store' })
           if (!response.ok) throw new Error('usage unavailable')
           latestUsage = await response.json()
-          showBubble(todayLine(latestUsage), 6500)
+          showBubble(todayLine(latestUsage), 6500, true)
         } catch {
-          if (!lifetime.signal.aborted) showBubble('现在读不到用量，稍后再问我吧。', 4200)
+          if (!lifetime.signal.aborted) showBubble('现在读不到用量，稍后再问我吧。', 4200, true)
         } finally {
           reporting = false
         }
@@ -599,33 +633,40 @@ window.__ModuleLoader__.load({
         if (message.type === 'activity') {
           const phases = { idle: '', working: '工作中', tool: '执行工具', waiting: '等待确认', completed: '已完成', failed: '执行失败' }
           const { phase } = message
-          if (!Object.hasOwn(phases, phase) || (phase === activityPhase && !message.completion)) return
-          if (phase !== activityPhase) {
+          if (!Object.hasOwn(phases, phase)) return
+          const changed = phase !== activityPhase
+          if (!changed && !message.completion && !message.failure) return
+          if (changed) {
             activityPhase = phase
             activityLabel.textContent = phases[phase]
             activityLabel.hidden = preferences.hidden || !activityLabel.textContent
-            models.react(phase)
           }
-          const now = Date.now()
           const terminal = phase === 'completed' || phase === 'failed'
           const completed = phase === 'completed' || Boolean(message.completion)
-          const bubbleKind = completed ? 'completed' : phase
-          const important = phase === 'waiting' || terminal || completed
-          if (!preferences.hidden && preferences.activityBubbles !== false && lines[bubbleKind]
-            && (important || now - lastActivityBubble > 16000)) {
-            lastActivityBubble = now
-            let text = variant(bubbleKind)
-            if (completed) {
-              const total = message.completion?.totalTokens
-              text += Number.isSafeInteger(total) && total >= 0
+          const failed = phase === 'failed' || Boolean(message.failure)
+          const bubbleKind = completed ? 'completed' : failed ? 'failed' : phase
+          const important = phase === 'waiting' || completed || failed
+          const whaleMotionSpeaks = Boolean(models.whaleGallery())
+          const total = message.completion?.totalTokens
+          const suffix = completed
+            ? Number.isSafeInteger(total) && total >= 0
                 ? ` 本轮用了 ${formatTokenAmount(total)} Token。`
                 : ' 本轮 Token 用量暂不可用。'
-            }
-            showBubble(text, completed ? 5500 : important ? 4200 : 2800)
+            : ''
+          const duration = completed ? 5500 : important ? 4200 : 2800
+          const outcome = completed ? 'Success' : failed ? 'Fail' : undefined
+          if (changed || (whaleMotionSpeaks && outcome)) {
+            models.react(phase, outcome ? { outcome, bubble: { suffix, important, duration } } : undefined)
+          }
+          const now = Date.now()
+          if (!whaleMotionSpeaks && !preferences.hidden && preferences.activityBubbles !== false && lines[bubbleKind]
+            && (important || now - lastActivityBubble > 16000)) {
+            lastActivityBubble = now
+            showBubble(variant(bubbleKind) + suffix, duration, important)
           }
           window.clearTimeout(phaseTimeout)
           if (terminal) {
-            phaseTimeout = window.setTimeout(() => handleActivity({ type: 'activity', phase: 'idle' }), 4000)
+            phaseTimeout = window.setTimeout(() => handleActivity({ type: 'activity', phase: 'idle' }), 5500)
           }
         } else if (message.type === 'alerts') {
           const periods = { day: '每日', week: '每周', month: '每月' }
@@ -636,7 +677,7 @@ window.__ModuleLoader__.load({
           applyPreferences({ ...preferences, hidden: false })
           showMenu(false)
           models.react('alerts')
-          showBubble(`已达到 ${labels[0]}${labels.length > 1 ? `（另有 ${labels.length - 1} 项）` : ''}。`, 6500)
+          showBubble(`已达到 ${labels[0]}${labels.length > 1 ? `（另有 ${labels.length - 1} 项）` : ''}。`, 6500, true)
           showNotice(`已达到 ${labels.join('、')}。`)
         } else if (message.type === 'alert-error') {
           settingsStatus.textContent = '预警暂时无法计算，后续任务结算时会重试。'
@@ -682,7 +723,9 @@ window.__ModuleLoader__.load({
         button.setAttribute('aria-expanded', String(visible))
         modelButton.setAttribute('aria-expanded', String(visible))
         if (visible) {
-          openWhaleActions.hidden = !models.whaleGallery()
+          const hasWhaleGallery = Boolean(models.whaleGallery())
+          openWhaleActions.hidden = !hasWhaleGallery
+          openWhaleStickers.hidden = !hasWhaleGallery
           const label = models.postureLabel()
           posture.hidden = !label
           if (label) posture.textContent = label
@@ -761,13 +804,15 @@ window.__ModuleLoader__.load({
         showMenu(false)
         chat.close(false)
         hideBubble()
-        models.react('tap')
         const custom = preferences.greeting && preferences.greeting !== '你好，我在这里。'
         const recentlyRead = latestUsage && Date.now() - latestUsage.generatedAt < 5 * 60 * 1000
           && new Date(latestUsage.generatedAt).toDateString() === new Date().toDateString()
         greetCount += 1
-        if (!custom && recentlyRead && greetCount % 3 === 0) showBubble(todayLine(latestUsage), 5500)
-        else showBubble(custom ? preferences.greeting : variant('greet'), 3000)
+        const greeting = custom ? { text: preferences.greeting, duration: 3000 }
+          : recentlyRead && greetCount % 3 === 0 ? { text: todayLine(latestUsage), duration: 5500 } : undefined
+        if (models.whaleInteraction('tap', greeting)) return
+        models.react('tap')
+        showBubble(greeting?.text ?? variant('greet'), greeting?.duration ?? 3000)
       }
       function contextMenu(event) {
         event.preventDefault()

@@ -79,7 +79,7 @@ async function stageImport(files) {
   return { form, layered: model.manifest.format === 'layered' }
 }
 
-export function connectModels(root, host, savePreferences, lifetime) {
+export function connectModels(root, host, savePreferences, lifetime, onWhaleMotion) {
   const target = root.querySelector('#pet-model')
   const assets = root.querySelector('#model-folder')
   const select = root.querySelector('#model-select')
@@ -163,7 +163,7 @@ export function connectModels(root, host, savePreferences, lifetime) {
       const data = await fetchJSON(`${modelRoute}?id=${encodeURIComponent(id)}`, { signal })
       const assetURL = asset => `${modelRoute}?${new URLSearchParams({ id, asset })}`
       const rendered = data.manifest.format === 'whale-sprites'
-        ? await mountWhaleSprite(target, data.manifest, assetURL, signal)
+        ? await mountWhaleSprite(target, data.manifest, assetURL, signal, onWhaleMotion)
         : await mountImported(data, assetURL, target, signal, pendingURLs)
       if (signal.aborted) {
         await rendered.close()
@@ -263,14 +263,11 @@ export function connectModels(root, host, savePreferences, lifetime) {
 
   return {
     whaleGallery() {
-      return hidden ? undefined : view?.gallery
+      if (!hidden) return view?.gallery
     },
     playWhaleAction({ type, id }) {
-      if (!hidden && view?.gallery) return view.preview(
-        type === 'motion' ? id : undefined,
-        type === 'face' ? id : undefined,
-        type === 'sticker' ? id : undefined,
-      )
+      if (hidden || !view?.gallery) return false
+      return view.preview(type === 'motion' ? id : undefined, type === 'face' ? id : undefined, type === 'sticker' ? id : undefined)
     },
     postureLabel() {
       return hidden ? undefined : view?.postureLabel?.()
@@ -286,19 +283,24 @@ export function connectModels(root, host, savePreferences, lifetime) {
     update(preferences) {
       hidden = preferences.hidden
       target.hidden = hidden || !view
-      view?.show(!hidden)
       const id = preferences.modelId ?? null
+      view?.show(!hidden)
       if (id === selected) return
       selected = id
       if ([...select.options].some(option => option.value === (id ?? ''))) select.value = id ?? ''
       void showModel(id)
     },
-    react(next) {
-      if (['idle', 'working', 'tool', 'waiting', 'completed', 'failed'].includes(next)) phase = next
-      view?.react(next)
+    react(next, result) {
+      const terminal = next === 'completed' || next === 'failed'
+      if (terminal) phase = 'idle'
+      else if (['idle', 'working', 'tool', 'waiting'].includes(next)) phase = next
+      if (view?.gallery) view.react(terminal ? 'idle' : next, result)
+      else view?.react(next)
     },
-    whaleInteraction(action) {
-      if (view?.gallery) view.react(action)
+    whaleInteraction(action, bubble) {
+      if (hidden || !view?.gallery) return false
+      view.react(action, { bubble })
+      return true
     },
     close() {
       modelRequest?.abort()

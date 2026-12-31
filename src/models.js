@@ -62,6 +62,7 @@ export function registerModelRoutes(ctx, store) {
         const assets = [...new Set([
           ...entries.flatMap(({ image, template }) => [image, template]), ...stickers, ...Object.values(manifest.blinkFrames),
           manifest.danceAction.image, manifest.danceAction.still,
+          ...Object.values(manifest.clips).flatMap(({ image, still }) => [image, still]),
         ])]
         return { name: builtinName, manifest, assets }
       })

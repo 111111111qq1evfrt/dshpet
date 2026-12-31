@@ -46,6 +46,8 @@ export function createActivityChannel() {
       const message = { type: 'activity', phase: current === 'idle' ? finished : current }
       if (finished === 'completed') {
         message.completion = { totalTokens: tracked && turn === tracked.turn ? tracked.usage.total() : null }
+      } else if (finished === 'failed' && current !== 'idle') {
+        message.failure = true
       }
       publish(message)
     }

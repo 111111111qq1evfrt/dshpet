@@ -13,8 +13,12 @@ export function validatePreferences(value) {
   if (typeof hidden !== 'boolean' || !budget || typeof budget !== 'object' || Array.isArray(budget)) throw new TypeError('budget')
   if (modelId !== null && !isModelId(modelId)) throw new TypeError('modelId')
   const { petScale = 100, activityBubbles = true } = value
+  const { whaleIdlePose = null } = value
   if (!Number.isInteger(petScale) || petScale < 70 || petScale > 160) throw new TypeError('petScale')
   if (typeof activityBubbles !== 'boolean') throw new TypeError('activityBubbles')
+  if (whaleIdlePose !== null && (typeof whaleIdlePose !== 'string' || !/^[A-Za-z][A-Za-z0-9]{0,39}$/.test(whaleIdlePose))) {
+    throw new TypeError('whaleIdlePose')
+  }
 
   return {
     thresholds: [...new Set(thresholds)].sort((left, right) => left - right),
@@ -23,6 +27,7 @@ export function validatePreferences(value) {
     modelId,
     petScale,
     activityBubbles,
+    whaleIdlePose,
     petPosition: position(value.petPosition),
     budget: Object.fromEntries(budgets.map(period => {
       const limit = budget[period] ?? null

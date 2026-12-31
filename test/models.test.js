@@ -6,7 +6,8 @@ import test from 'node:test'
 import { builtinModelId, inspectModel, substituteAssets } from '../src/model-manifest.js'
 import { registerModelRoutes } from '../src/models.js'
 import { validatePreferences } from '../src/preferences.js'
-import { whaleActionGroups } from '../src/whale-action-menu.js'
+import { whaleActionItems, whaleStickerGroups } from '../src/whale-action-menu.js'
+import { sharesWhaleMotionBubble, whaleMotionLines } from '../src/whale-motion-bubbles.js'
 
 const model = {
   Version: 3,
@@ -73,6 +74,9 @@ test('a fresh profile selects and serves the bundled visual model', async t => {
   assert.equal(catalog.runtime, false)
   assert.equal(validatePreferences({}).modelId, builtinModelId)
   assert.equal(validatePreferences({ modelId: null }).modelId, null)
+  assert.equal(validatePreferences({}).whaleIdlePose, null)
+  assert.equal(validatePreferences({ whaleIdlePose: 'DeskDoze' }).whaleIdlePose, 'DeskDoze')
+  assert.throws(() => validatePreferences({ whaleIdlePose: '../DeskDoze' }), TypeError)
   assert.equal(validatePreferences({ modelId: '23456789-abcd-4321-abcd-0123456789ab' }).modelId,
     '23456789-abcd-4321-abcd-0123456789ab')
 
@@ -80,16 +84,39 @@ test('a fresh profile selects and serves the bundled visual model', async t => {
   const { assets, manifest } = await (await get(id)).json()
   assert.equal(manifest.format, 'whale-sprites')
   assert.equal(Object.keys(manifest.expressions).length, 24)
-  assert.equal(Object.keys(manifest.motions).length, 41)
+  assert.equal(Object.keys(manifest.motions).length, 51)
   assert.equal(Object.keys(manifest.stickers).length, 100)
   assert.equal(manifest.preloadStickers.length, 3)
   assert.equal(manifest.featuredStickers.length, 16)
   assert.ok([...manifest.preloadStickers, ...manifest.failureStickers]
     .every(id => manifest.featuredStickers.includes(id)))
   assert.ok(manifest.lifeActions.includes('Dance'))
-  const groups = whaleActionGroups({ ...manifest, motions: { ...manifest.motions, Dance: manifest.danceAction } })
-  assert.equal(groups.length, 12)
-  assert.equal(groups.flatMap(group => group.items).length, 166)
+  const loopingClips = ['StandingIdle', 'SittingIdle', 'Typing', 'Thinking', 'SleepBreathing']
+  assert.deepEqual(Object.keys(manifest.clips).filter(id => manifest.clips[id].loop), loopingClips)
+  assert.equal(Object.keys(manifest.clips).length, 15)
+  const animatedClips = new Map(Object.values(manifest.clips).map(clip => [clip.image, clip]))
+  assert.ok(Object.values(manifest.clips).every(({ image, still }) => assets.includes(image) && assets.includes(still)))
+  assert.ok(Object.entries(manifest.clips).every(([id, clip]) => id === 'SleepBreathing' || clip.bubbles.length))
+  assert.equal(manifest.idlePools.seated.length, 4)
+  assert.equal(manifest.idlePools.standing.length, 4)
+  assert.equal(manifest.workPools.working.length, 4)
+  assert.ok([...Object.values(manifest.idlePools).flat(), ...Object.values(manifest.workPools).flat()]
+    .every(action => Object.hasOwn(manifest.motions, action)))
+  assert.deepEqual(whaleActionItems.map(({ id }) => id), ['Wave', 'Shy', 'Dance', 'EatRice', 'Bubble', 'StandLook'])
+  const motions = { ...manifest.motions, Dance: manifest.danceAction }
+  for (const { id, type } of whaleActionItems) {
+    assert.ok(Object.hasOwn(type === 'face' ? manifest.expressions : motions, id))
+  }
+  for (const id of [...Object.keys(motions), 'Shy']) assert.ok(whaleMotionLines[id], id)
+  assert.equal(sharesWhaleMotionBubble('SitDown', 'SittingIdle'), true)
+  assert.equal(sharesWhaleMotionBubble('StandUp', 'StandingIdle'), true)
+  assert.equal(sharesWhaleMotionBubble('Fall', 'Land'), true)
+  assert.equal(sharesWhaleMotionBubble('Thinking', 'Typing'), false)
+  const groups = whaleStickerGroups(manifest.stickers)
+  assert.equal(groups.length, 7)
+  const stickerItems = groups.flatMap(group => group.items)
+  assert.deepEqual(stickerItems.map(({ id }) => id).sort(), Object.keys(manifest.stickers).sort())
+  assert.ok(stickerItems.every(({ type }) => type === 'sticker'))
   assert.ok(assets.every(file => !/\.(?:wav|mp3|ogg|m4a)$/i.test(file)))
   assert.equal((await get(`${id}&asset=model%2Fc_0120.moc3`)).status, 404)
   assert.equal((await get(`${id}&asset=NOTICE.md`)).status, 404)
@@ -100,9 +127,10 @@ test('a fresh profile selects and serves the bundled visual model', async t => {
       assert.equal(response.headers.get('content-type'), 'image/webp')
       const bytes = Buffer.from(await response.arrayBuffer())
       assert.equal(bytes.subarray(8, 12).toString(), 'WEBP')
-      if (pose.startsWith('reactions/') || pose === manifest.danceAction.image) {
+      if (pose.startsWith('reactions/') || pose === manifest.danceAction.image || animatedClips.has(pose)) {
         assert.equal(bytes.subarray(30, 34).toString(), 'ANIM')
         if (pose === manifest.danceAction.image) assert.equal(bytes.readUInt16LE(42), 1)
+        if (animatedClips.has(pose)) assert.equal(bytes.readUInt16LE(42), animatedClips.get(pose).loop ? 0 : 1)
       }
     } else {
       const template = await response.json()
